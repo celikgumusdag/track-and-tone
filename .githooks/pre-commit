@@ -16,9 +16,5 @@ if git diff --cached --unified=0 -- package.json | grep -q '^+  "version":'; the
   exit 0
 fi
 
-# The README shows the version too. Stage it only when nothing else in it is waiting.
-if git diff --quiet -- README.md; then readme_clean=1; else readme_clean=; fi
-
 node scripts/bump-version.mjs
 git add package.json package-lock.json
-[ -z "$readme_clean" ] || git add README.md

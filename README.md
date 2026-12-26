@@ -9,16 +9,18 @@
   Tap an animal, it hops aboard and joins the band. No reading needed.
 </p>
 
-<h3 align="center">Version <!-- version -->1.3.6<!-- /version --></h3>
-
 <p align="center">
   <a href="https://celikgumusdag.github.io/track-and-tone/"><b>Play it</b></a> ·
   <a href="#versions">What changed</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/test.yml"><img src="https://github.com/celikgumusdag/track-and-tone/actions/workflows/test.yml/badge.svg" alt="Test status"></a>
-  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/deploy.yml"><img src="https://github.com/celikgumusdag/track-and-tone/actions/workflows/deploy.yml/badge.svg" alt="Deploy status"></a>
+  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/track-and-tone/test.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white" alt="CI status"></a>
+  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/track-and-tone/deploy.yml?branch=main&amp;label=Deploy&amp;logo=githubactions&amp;logoColor=white" alt="Deploy status"></a>
+  <a href="https://github.com/celikgumusdag/track-and-tone/commits/main"><img src="https://img.shields.io/github/package-json/v/celikgumusdag/track-and-tone?label=version&amp;color=f59e0b" alt="Version"></a>
+  <a href="https://threejs.org"><img src="https://img.shields.io/github/package-json/dependency-version/celikgumusdag/track-and-tone/three?label=Three.js&amp;logo=threedotjs&amp;logoColor=white&amp;color=000000" alt="Three.js version"></a>
+  <a href="https://vite.dev"><img src="https://img.shields.io/github/package-json/dependency-version/celikgumusdag/track-and-tone/dev/vite?label=Vite&amp;logo=vite&amp;logoColor=white&amp;color=646cff" alt="Vite version"></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/github/package-json/dependency-version/celikgumusdag/track-and-tone/dev/typescript?label=TypeScript&amp;logo=typescript&amp;logoColor=white&amp;color=3178c6" alt="TypeScript version"></a>
 </p>
 
 <p align="center">
@@ -94,11 +96,12 @@ The browser tests run the game but skip the drawing, so they finish in about a m
 
 ## Versions
 
-The number at the top of this page should match the one on the parents' ticket in the game.
+The version badge at the top of this page should match the one on the parents' ticket in the game.
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.3.6** | Ten themed worlds, 12 new animals, loading screen, more favicons | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f2a7e4e...main) |
+| **1.3.7** | New badges on this page. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/a4599e5...main) |
+| **1.3.6** | Ten themed worlds, 12 new animals, loading screen, more favicons | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f2a7e4e...a4599e5) |
 | **1.3.5** | Sharper picture and shadows | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1cf472e...f2a7e4e) |
 | **1.3.4** | Made for toddlers: no age range | [compare](https://github.com/celikgumusdag/track-and-tone/compare/c8b5f87...1cf472e) |
 | **1.3.3** | Every animal has its own voice. Bigger, nearer train | [compare](https://github.com/celikgumusdag/track-and-tone/compare/86d8275...c8b5f87) |
@@ -112,7 +115,7 @@ The number at the top of this page should match the one on the parents' ticket i
 | **1.0.1** | Starts where offline storage is blocked | [compare](https://github.com/celikgumusdag/track-and-tone/compare/d87eb9f...442875e) |
 | **1.0.0** | First release | [code](https://github.com/celikgumusdag/track-and-tone/tree/d87eb9f) |
 
-`package.json` holds the version.
+`package.json` holds the version, and the badge reads it from there.
 
 - `npm install` turns on a pre-commit hook that raises the last number with every commit, however small: 1.3.1, 1.3.2, 1.3.3.
 - `npm run bump minor` or `npm run bump major` picks another step; the hook then leaves the version alone.
