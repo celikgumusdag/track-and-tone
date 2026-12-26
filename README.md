@@ -7,8 +7,6 @@
 <p align="center">
   <a href="https://github.com/celikgumusdag/track-and-tone/blob/main/package.json"><img src="https://img.shields.io/github/package-json/v/celikgumusdag/track-and-tone?label=Version&amp;color=f59e0b" alt="Version"></a>
   <a href="#versions"><img src="https://img.shields.io/badge/Version_notes-8b5bd1" alt="Version notes"></a>
-  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/track-and-tone/test.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white" alt="CI status"></a>
-  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/track-and-tone/deploy.yml?branch=main&amp;label=Deploy&amp;logo=githubactions&amp;logoColor=white" alt="Deploy status"></a>
 </p>
 
 <p align="center">
@@ -18,6 +16,14 @@
 
 <p align="center">
   <a href="https://celikgumusdag.github.io/track-and-tone/"><img src="https://img.shields.io/badge/%E2%96%B6_Play_it-2ea44f" alt="Play it" height="28"></a>
+</p>
+
+<p align="center">
+  <br>
+  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/track-and-tone/test.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white" alt="CI status"></a>
+  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/track-and-tone/deploy.yml?branch=main&amp;label=Deploy&amp;logo=githubactions&amp;logoColor=white" alt="Deploy status"></a>
+  <br>
+  <br>
 </p>
 
 <p align="center">
@@ -107,7 +113,8 @@ The version badge at the top of this page should match the one on the parents' t
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.3.9** | Status badges on top, a Play button, contributing and requirements pages | [compare](https://github.com/celikgumusdag/track-and-tone/compare/6e91a68...main) |
+| **1.3.10** | CI and Deploy badges under the Play button | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dec1b57...main) |
+| **1.3.9** | Status badges on top, a Play button, contributing and requirements pages | [compare](https://github.com/celikgumusdag/track-and-tone/compare/6e91a68...dec1b57) |
 | **1.3.8** | Clearer page layout and steadier browser tests. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/98fe75d...6e91a68) |
 | **1.3.7** | New badges on this page. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/a4599e5...98fe75d) |
 | **1.3.6** | Ten themed worlds, 12 new animals, loading screen, more favicons | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f2a7e4e...a4599e5) |
