@@ -34,7 +34,9 @@ export class Clouds {
     }
   }
 
-  update(time: number, night: number): void {
+  /** Clouds stay behind and below the planet, whichever side is in front. */
+  update(time: number, night: number, orbit: number): void {
+    this.group.rotation.y = orbit;
     this.material.emissiveIntensity = 0.22 * (1 - night);
     LAYOUT.forEach(({ reach, height, angle, size }, i) => {
       const cloud = this.group.children[i];

@@ -4,8 +4,10 @@ import * as THREE from 'three';
 const KINDS = ['note', 'pair', 'star', 'heart', 'petal', 'puff', 'ring', 'dot'] as const;
 export type ParticleKind = (typeof KINDS)[number];
 
-const CAPACITY = 420;
+const CAPACITY = 900;
 const CELL = 128;
+/** The pictures are drawn this much larger than their plan, to stay crisp on big screens. */
+const FINE = 2;
 
 export interface Burst {
   kind: ParticleKind | readonly ParticleKind[];
@@ -178,10 +180,11 @@ export class Particles {
 /** Draws every picture once. Red says where the particle's color goes; the rest stays white. */
 function createAtlas(): THREE.Texture {
   const canvas = document.createElement('canvas');
-  canvas.width = CELL * KINDS.length;
-  canvas.height = CELL;
+  canvas.width = CELL * KINDS.length * FINE;
+  canvas.height = CELL * FINE;
   const g = canvas.getContext('2d');
   if (!g) throw new Error('The browser has no 2D canvas');
+  g.scale(FINE, FINE);
   const cell = (kind: ParticleKind, draw: () => void): void => {
     g.save();
     g.translate(CELL * (KINDS.indexOf(kind) + 0.5), CELL / 2);

@@ -13,6 +13,8 @@ interface Car {
   wheels: THREE.Mesh[];
   /** 1 right after a tap, then falls to 0. */
   jolt: number;
+  /** Follows the notes of the animal on board. */
+  pulse: number;
 }
 
 export interface Seat {
@@ -78,6 +80,11 @@ export class Train {
     if (wagon) wagon.jolt = 1;
   }
 
+  pulseWagon(index: number, strength: number): void {
+    const wagon = this.wagons[index];
+    if (wagon) wagon.pulse = Math.max(wagon.pulse, strength);
+  }
+
   private createCar(body: THREE.BufferGeometry, axles: readonly number[]): Car {
     const group = new THREE.Group();
     group.add(toyMesh(body));
@@ -88,18 +95,19 @@ export class Train {
       return wheel;
     });
     this.group.add(group);
-    return { group, wheels, jolt: 0 };
+    return { group, wheels, jolt: 0, pulse: 0 };
   }
 
   private place(car: Car, angle: number, seconds: number, speed: number, beat: number): void {
     const { position, normal } = spotAt(angle, TRACK_RADIUS);
     const forward = new THREE.Vector3(Math.cos(angle), 0, -Math.sin(angle));
     car.jolt = Math.max(0, car.jolt - seconds * 2.6);
+    car.pulse = THREE.MathUtils.damp(car.pulse, 0, 10, seconds);
     const bounce = Math.abs(Math.sin(beat * Math.PI)) * 0.045 + Math.sin(car.jolt * Math.PI) * 0.34;
     const up = uprightAt(normal, 0.4);
     car.group.position.copy(position).addScaledVector(normal, 0.17 + bounce);
     car.group.quaternion.copy(orient(up, forward));
-    const squash = Math.sin(car.jolt * Math.PI * 3) * 0.1 * car.jolt;
+    const squash = Math.sin(car.jolt * Math.PI * 3) * 0.1 * car.jolt + car.pulse * 0.055;
     car.group.scale.set(1 + squash, 1 - squash, 1 + squash);
     for (const wheel of car.wheels) wheel.rotation.x += seconds * speed * WHEEL_SPIN * 2;
   }

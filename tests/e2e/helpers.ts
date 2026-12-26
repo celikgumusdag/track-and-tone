@@ -17,8 +17,11 @@ interface Inspection {
   mode: 'attract' | 'play' | 'frozen';
   world: string;
   riders: string[];
-  waiting: { id: string; x: number; y: number }[];
+  waiting: { id: string; x: number; y: number; behind: boolean }[];
   balloon: { x: number; y: number };
+  zoom: number;
+  orbit: number;
+  hinting: boolean;
 }
 
 export const inspect = (page: Page): Promise<Inspection> =>
@@ -37,8 +40,10 @@ export const screen = (page: Page) => page.locator('body');
 
 export async function typeAnswer(page: Page, offset = 0): Promise<void> {
   const question = await page.locator('#sum-question').innerText();
-  const [left = 0, right = 0] = (question.match(/\d+/g) ?? []).map(Number);
-  for (const digit of String(left * right + offset)) {
+  const [, left, sign, right] = /(\d+) (.) (\d+)/.exec(question) ?? [];
+  const [a, b] = [Number(left), Number(right)];
+  const answer = sign === '+' ? a + b : sign === '−' ? a - b : a * b;
+  for (const digit of String(answer + offset)) {
     await page.locator('.keypad').getByRole('button', { name: digit, exact: true }).tap();
   }
   await page.getByRole('button', { name: 'Check' }).tap();
@@ -49,7 +54,7 @@ export async function unlock(page: Page): Promise<void> {
   await expect(page.locator('#settings')).toBeVisible();
 }
 
-export async function startRide(page: Page, minutes = 3): Promise<void> {
+export async function startRide(page: Page, minutes = 5): Promise<void> {
   await unlock(page);
   await page.locator('#minutes').fill(String(minutes));
   await page.getByRole('button', { name: /^Start/ }).tap();
@@ -76,7 +81,7 @@ export async function settle(page: Page): Promise<void> {
 export async function tapAnimal(page: Page): Promise<string> {
   await settle(page);
   const { waiting } = await inspect(page);
-  const [animal] = waiting;
+  const animal = waiting.find(({ behind }) => !behind);
   if (!animal) throw new Error('No animal is waiting');
   await page.touchscreen.tap(animal.x, animal.y);
   return animal.id;

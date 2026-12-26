@@ -2,24 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { bump } from '../../scripts/bump-version.mjs';
 import { INSTRUMENTS } from '../../src/audio/instruments';
 import { Seats } from '../../src/game/Seats';
-import { WAITING_SPOTS } from '../../src/scene/Planet';
+import { WAITING_SPOTS } from '../../src/scene/ground';
 import { ALL_ANIMALS, ROSTERS } from '../../src/world/animals';
 import { nextSkin, PLAIN } from '../../src/world/skins';
 
 describe('animals', () => {
-  it('are all different and each plays its own instrument', () => {
-    expect(ALL_ANIMALS).toHaveLength(24);
-    expect(new Set(ALL_ANIMALS.map((animal) => animal.id)).size).toBe(24);
-    expect(new Set(ALL_ANIMALS.map((animal) => animal.instrument)).size).toBe(24);
+  it('are all different', () => {
+    expect(ALL_ANIMALS).toHaveLength(32);
+    expect(new Set(ALL_ANIMALS.map((animal) => animal.id)).size).toBe(32);
   });
 
   it.each(Object.entries(ROSTERS))(
     '%s has a complete band and a spot for everyone',
     (_, roster) => {
-      expect(roster).toHaveLength(WAITING_SPOTS.length);
+      expect(roster).toHaveLength(WAITING_SPOTS.length - 3);
       expect(new Set(roster.map((animal) => animal.role))).toEqual(
         new Set(['drums', 'bass', 'chords', 'lead', 'sparkle']),
       );
+      expect(new Set(roster.map((animal) => animal.instrument)).size).toBe(roster.length);
       for (const { role, instrument } of roster) {
         expect(INSTRUMENTS[instrument].kind === 'drums').toBe(role === 'drums');
       }

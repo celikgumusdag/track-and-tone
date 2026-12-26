@@ -11,6 +11,9 @@ const WORDING: Record<Reason, { title: string; text: string }> = {
 };
 
 const MAX_DIGITS = 3;
+/** Drawn, because phones show the matching character in very different ways. */
+const ERASE_ICON =
+  '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M10 2h18a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H10L2 12Z"/><path d="m15 8 8 8m0-8-8 8"/></svg>';
 
 /** The math question that keeps children out of the settings. */
 export class GateView {
@@ -58,8 +61,12 @@ export class GateView {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = key;
-      button.textContent = key === 'erase' ? '⌫' : key === 'enter' ? 'Check' : key;
-      if (key === 'erase') button.setAttribute('aria-label', 'Erase');
+      if (key === 'erase') {
+        button.setAttribute('aria-label', 'Erase');
+        button.innerHTML = ERASE_ICON;
+      } else {
+        button.textContent = key === 'enter' ? 'Check' : key;
+      }
       button.addEventListener('click', () => this.press(key));
       this.keypad.append(button);
     }
@@ -114,8 +121,7 @@ export class GateView {
   }
 
   private showQuestion(): void {
-    const { left, right } = this.challenge.question;
-    this.question.textContent = `${left} × ${right} =`;
+    this.question.textContent = `${this.challenge.question.text} =`;
   }
 
   private setTyped(value: string): void {

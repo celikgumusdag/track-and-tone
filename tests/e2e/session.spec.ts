@@ -3,6 +3,7 @@ import {
   freezeTime,
   inspect,
   screen,
+  settle,
   startRide,
   tapAnimal,
   test,
@@ -31,22 +32,38 @@ test('three wrong answers bring a pause', async ({ page }) => {
   await unlock(page);
 });
 
-test('presets, steps and typed minutes stay in range and are remembered', async ({ page }) => {
+test('every setup starts at 5 minutes and stays between 1 and 15', async ({ page }) => {
   await page.goto('/');
   await unlock(page);
   const minutes = page.locator('#minutes');
-  await expect(minutes).toHaveValue('3');
-  await page.getByRole('button', { name: '10 minutes' }).tap();
-  await page.getByRole('button', { name: 'One minute more' }).tap();
-  await expect(minutes).toHaveValue('11');
+  const less = page.getByRole('button', { name: 'One minute less' });
+  const more = page.getByRole('button', { name: 'One minute more' });
+  await expect(minutes).toHaveValue('5');
+  await more.tap();
+  await expect(minutes).toHaveValue('6');
   await minutes.fill('500');
   await minutes.blur();
-  await expect(minutes).toHaveValue('60');
-  await minutes.fill('7');
+  await expect(minutes).toHaveValue('15');
+  await expect(more).toBeDisabled();
+  await minutes.fill('0');
   await minutes.blur();
+  await expect(minutes).toHaveValue('1');
+  await expect(less).toBeDisabled();
   await page.reload();
   await unlock(page);
-  await expect(minutes).toHaveValue('7');
+  await expect(minutes).toHaveValue('5');
+});
+
+test('the sound buttons are equally wide and on one line', async ({ page }) => {
+  await page.goto('/');
+  await unlock(page);
+  const boxes = await Promise.all(
+    ['Quiet', 'Normal', 'Loud'].map((name) =>
+      page.locator('.segments span', { hasText: name }).boundingBox(),
+    ),
+  );
+  expect(new Set(boxes.map((box) => Math.round(box?.width ?? 0))).size).toBe(1);
+  expect(new Set(boxes.map((box) => Math.round(box?.y ?? 0))).size).toBe(1);
 });
 
 test('animals get on and off, and the balloon changes the world', async ({ page }) => {
@@ -76,7 +93,7 @@ test('the game locks at the exact end and only a grown-up can start again', asyn
   // Nothing on the frozen planet answers any more.
   const frozen = await inspect(page);
   expect(frozen.mode).toBe('frozen');
-  for (const animal of frozen.waiting) await page.touchscreen.tap(animal.x, animal.y);
+  for (const { x, y, behind } of frozen.waiting) if (!behind) await page.touchscreen.tap(x, y);
   await page.touchscreen.tap(frozen.balloon.x, frozen.balloon.y);
   await page.clock.runFor(500);
   expect(await inspect(page)).toEqual(frozen);
@@ -126,4 +143,51 @@ test('a ride shows no words to the child', async ({ page }) => {
   await page.goto('/');
   await startRide(page);
   expect((await page.locator('body').innerText()).trim()).toBe('');
+});
+
+test('three quiet seconds bring a flashing circle, a touch removes it', async ({ page }) => {
+  await freezeTime(page);
+  await startRide(page);
+  await page.clock.runFor(2_500);
+  expect((await inspect(page)).hinting).toBe(false);
+  await page.clock.runFor(1_000);
+  expect((await inspect(page)).hinting).toBe(true);
+  await page.touchscreen.tap(206, 300);
+  expect((await inspect(page)).hinting).toBe(false);
+});
+
+test('taps beside the animals still bring one on board', async ({ page }) => {
+  await page.goto('/');
+  await startRide(page);
+  await settle(page);
+  // The sky, far from everyone.
+  await page.touchscreen.tap(206, 130);
+  await page.touchscreen.tap(150, 150);
+  await expect.poll(async () => (await inspect(page)).riders.length).toBe(1);
+});
+
+test('swiping turns the planet to the animals on the far side', async ({ page }) => {
+  await page.goto('/');
+  await startRide(page);
+  await settle(page);
+  const hidden = (await inspect(page)).waiting.filter(({ behind }) => behind).map(({ id }) => id);
+  expect(hidden).toHaveLength(3);
+
+  await page.evaluate(() => {
+    const canvas = document.getElementById('game');
+    const send = (type: string, x: number) =>
+      canvas?.dispatchEvent(
+        new PointerEvent(type, { pointerId: 1, clientX: x, clientY: 560, bubbles: true }),
+      );
+    // A made-up pointer cannot be captured.
+    if (canvas) canvas.setPointerCapture = () => undefined;
+    send('pointerdown', 390);
+    for (let x = 380; x >= 10; x -= 10) send('pointermove', x);
+    send('pointerup', 10);
+  });
+  const facing = async () =>
+    (await inspect(page)).waiting.filter(({ id, behind }) => hidden.includes(id) && !behind).length;
+  await expect.poll(facing, { timeout: 20_000 }).toBeGreaterThan(1);
+  // A swipe is not a tap: nobody got on.
+  expect((await inspect(page)).riders).toEqual([]);
 });

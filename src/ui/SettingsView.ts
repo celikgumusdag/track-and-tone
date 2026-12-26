@@ -1,7 +1,9 @@
 import {
   clampMinutes,
-  MINUTE_PRESETS,
+  MAX_MINUTES,
+  MIN_MINUTES,
   type Preferences,
+  START_MINUTES,
   savePreferences,
   VOLUMES,
   type Volume,
@@ -14,13 +16,15 @@ import { element } from './dom';
 export class SettingsView {
   private readonly minutes = element<HTMLInputElement>('minutes');
   private readonly unit = element('minutes-unit');
-  private readonly presets = element('presets');
+  private readonly fewer = element<HTMLButtonElement>('fewer');
+  private readonly more = element<HTMLButtonElement>('more');
+  private chosen = START_MINUTES;
   private readonly start = element<HTMLButtonElement>('start');
   private readonly carryOn = element<HTMLButtonElement>('continue');
   private ticking: ReturnType<typeof setInterval> | null = null;
 
   constructor(
-    private readonly preferences: Preferences,
+    preferences: Preferences,
     private readonly timeLeft: () => number,
     on: {
       start: (minutes: number) => void;
@@ -29,16 +33,8 @@ export class SettingsView {
       activity: () => void;
     },
   ) {
-    for (const value of MINUTE_PRESETS) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = String(value);
-      button.setAttribute('aria-label', `${value} minutes`);
-      button.addEventListener('click', () => this.setMinutes(value));
-      this.presets.append(button);
-    }
-    element('fewer').addEventListener('click', () => this.setMinutes(this.preferences.minutes - 1));
-    element('more').addEventListener('click', () => this.setMinutes(this.preferences.minutes + 1));
+    this.fewer.addEventListener('click', () => this.setMinutes(this.chosen - 1));
+    this.more.addEventListener('click', () => this.setMinutes(this.chosen + 1));
     this.minutes.addEventListener('focus', () => this.minutes.select());
     this.minutes.addEventListener('change', () => this.setMinutes(this.minutes.valueAsNumber));
     this.minutes.addEventListener('keydown', (event) => {
@@ -58,16 +54,16 @@ export class SettingsView {
     this.start.addEventListener('click', () => {
       // A tap on the button can come before the number field reports its change.
       this.setMinutes(this.minutes.valueAsNumber);
-      on.start(this.preferences.minutes);
+      on.start(this.chosen);
     });
     this.carryOn.addEventListener('click', () => on.carryOn());
     element('settings').addEventListener('pointerdown', () => on.activity());
     element('settings').addEventListener('input', () => on.activity());
     this.offerInstall();
-    this.setMinutes(preferences.minutes);
   }
 
   show(): void {
+    this.setMinutes(START_MINUTES);
     this.updateTimeLeft();
     this.ticking = setInterval(() => this.updateTimeLeft(), 250);
   }
@@ -79,13 +75,11 @@ export class SettingsView {
 
   private setMinutes(value: number): void {
     const minutes = clampMinutes(value);
-    this.preferences.minutes = minutes;
-    savePreferences(this.preferences);
+    this.chosen = minutes;
     this.minutes.value = String(minutes);
     this.unit.textContent = minutes === 1 ? 'minute' : 'minutes';
-    for (const button of this.presets.querySelectorAll('button')) {
-      button.setAttribute('aria-pressed', String(button.textContent === String(minutes)));
-    }
+    this.fewer.disabled = minutes === MIN_MINUTES;
+    this.more.disabled = minutes === MAX_MINUTES;
   }
 
   private updateTimeLeft(): void {

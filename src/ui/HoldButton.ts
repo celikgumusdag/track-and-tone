@@ -1,4 +1,4 @@
-const HOLD_MS = 1200;
+const HOLD_MS = 2000;
 
 /** A button that only reacts to a long press, so curious fingers do not open it. */
 export function onHold(button: HTMLButtonElement, action: () => void): void {

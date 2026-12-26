@@ -109,15 +109,24 @@ describe('screen flow', () => {
 });
 
 describe('Challenge', () => {
-  it('accepts only the right answer', () => {
+  it('mixes plus, minus and times and knows the answers', () => {
     const challenge = new Challenge();
-    for (let i = 0; i < 200; i++) {
-      const { left, right, answer } = challenge.question;
-      expect(answer).toBe(left * right);
+    const seen = new Set<string>();
+    for (let i = 0; i < 300; i++) {
+      const { text, answer } = challenge.question;
+      const [left = 0, sign = '', right = 0] = text
+        .split(' ')
+        .map((part) => (/\d/.test(part) ? Number(part) : part)) as [number, string, number];
+      const expected = { '+': left + right, '−': left - right, '×': left * right }[sign];
+      expect(answer, text).toBe(expected);
+      expect(answer).toBeGreaterThan(9);
+      expect(answer).toBeLessThan(100);
       expect(challenge.check(answer)).toBe('solved');
+      seen.add(sign);
       challenge.renew();
-      expect(challenge.question.answer).not.toBe(answer);
+      expect(challenge.question.text.split(' ')[1]).not.toBe(sign);
     }
+    expect([...seen].sort()).toEqual(['+', '×', '−'].sort());
   });
 
   it('pauses after three mistakes, even for the right answer', () => {
@@ -133,14 +142,13 @@ describe('Challenge', () => {
 });
 
 describe('preferences', () => {
-  it('keeps minutes between 1 and 60', () => {
-    expect([0, 1, 7.4, 61, Number.NaN].map(clampMinutes)).toEqual([1, 1, 7, 60, 3]);
+  it('keeps minutes between 1 and 15 and starts at 5', () => {
+    expect([0, 1, 7.4, 16, Number.NaN].map(clampMinutes)).toEqual([1, 1, 7, 15, 5]);
   });
 
   it('survives broken storage', () => {
-    const defaults = { minutes: 3, volume: 'normal' };
-    for (const saved of ['oops', 'null', '{"minutes":"x","volume":"toString"}']) {
-      expect(loadPreferences({ getItem: () => saved })).toEqual(defaults);
+    for (const saved of ['oops', 'null', '{"volume":"toString"}']) {
+      expect(loadPreferences({ getItem: () => saved })).toEqual({ volume: 'normal' });
     }
   });
 });

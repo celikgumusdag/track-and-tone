@@ -12,9 +12,10 @@ import { FIRST_SCREEN, type FlowEvent, nextScreen, type Screen } from './flow';
 import { loadPreferences, VOLUMES } from './preferences';
 import { SessionClock } from './SessionClock';
 
-/** Without a touch for this long, open settings lock again and an interrupted ride goes on. */
+/** Without a touch for this long, open settings lock again. */
 const IDLE_SETTINGS_MS = 60_000;
-const IDLE_INTERRUPT_MS = 15_000;
+/** A child who opened the question by accident is back in the game after this, touches or not. */
+const INTERRUPT_MS = 25_000;
 
 /** Connects the screens, the clock, the sound and the game. */
 export class App {
@@ -35,7 +36,9 @@ export class App {
     private readonly orchestra: Orchestra,
     private readonly light: ScreenLight,
   ) {
-    const activity = (): void => this.watchIdle();
+    const activity = (): void => {
+      if (this.screen.name === 'settings') this.watchIdle();
+    };
     this.gate = new GateView(new Challenge(), {
       solved: () => this.send('solved'),
       cancel: () => this.send('cancel'),
@@ -125,7 +128,7 @@ export class App {
     if (screen.name === 'settings') {
       this.idleTimer = setTimeout(() => this.send('abandoned'), IDLE_SETTINGS_MS);
     } else if (screen.name === 'gate' && screen.reason === 'interrupt') {
-      this.idleTimer = setTimeout(() => this.send('cancel'), IDLE_INTERRUPT_MS);
+      this.idleTimer = setTimeout(() => this.send('cancel'), INTERRUPT_MS);
     }
   }
 

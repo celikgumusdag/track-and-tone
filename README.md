@@ -5,7 +5,7 @@
 <h1 align="center">Track &amp; Tone</h1>
 
 <p align="center">
-  A cozy musical train for children aged 3 to 7, on a tiny round planet.<br>
+  A cozy musical train for children aged 3 to 6, on a tiny round planet.<br>
   Tap an animal, it hops aboard and joins the band. No reading needed.
 </p>
 
@@ -17,10 +17,25 @@
 | :---: | :---: | :---: |
 | <img src="public/screenshots/ticket.jpg" alt="A yellow train ticket with a choice of minutes" width="250"> | <img src="public/screenshots/ride.jpg" alt="Animals playing music on the train" width="250"> | <img src="docs/locked.jpg" alt="A sleeping moon over the frozen planet" width="250"> |
 
+### On a tablet
+
+| Setting up | Upright |
+| :---: | :---: |
+| <img src="docs/tablet-ticket.jpg" alt="The ticket on a tablet, with large buttons" width="360"> | <img src="docs/tablet-ride.jpg" alt="The ride on an upright tablet" width="360"> |
+
+<p align="center">
+  <img src="docs/tablet-wide.jpg" alt="The ride on a tablet turned on its side" width="740">
+</p>
+
 ## The game
 
-- **24 animals, 24 instruments.** The bear drums, the frog plays bass, the robin plays the flute, the octopus strums a ukulele.
+- **32 animals, 24 instruments.** Eight in every world: the bear drums, the frog plays bass, the cat plays the harmonica, the whale plays the tuba.
 - **Four worlds** with their own animals, scenery and song: meadow, savanna, ice and beach. Tap the balloon to travel. Animals on the train come along and play the next song too.
+- **All around the planet.** Swipe to circle it. More animals wait at the sides and behind, including visitors from other worlds.
+- **Made for small hands.** Touch areas are large, taps that keep missing bring the nearest animal aboard, and after 3 quiet seconds a flashing circle points at someone to tap.
+- **A gentle zoom.** Pinch to look closer. The view glides back on its own, and the page itself never zooms.
+- **Sharp on big screens.** Drawn at the screen's own resolution, up to the pixel count of 4K, and a little coarser only if the device cannot keep up.
+- **Phones and tablets.** Buttons grow on a tablet, and on its side the ticket moves next to the planet.
 - **Every mix sounds good.** Songs decide the notes and animals decide the sound, so all of them share one key and tempo.
 - **It keeps changing.** Animals with the same role take turns, two melody animals call and respond, patterns change every four bars and the key rises now and then. Animals come back in new hats, scarves and glasses.
 - **Every touch does something.** Grass grows flowers, the sky throws stars, the engine whistles, and five animals on board start a parade with fireworks.
@@ -28,15 +43,15 @@
 
 ### For grown-ups
 
-1. Solve a multiplication question.
-2. Choose 1 to 60 minutes and the volume.
-3. Hand over the phone.
+1. Solve a sum: adding, taking away or multiplying.
+2. Choose 1 to 15 minutes (it starts at 5) and the volume.
+3. Hand over the phone or tablet.
 
 The sun crosses the sky as time runs out. At dusk the music softens and the animals get sleepy, so the end does not come as a surprise. When time is up, the game freezes under a sleeping moon, and only a new question starts another ride.
 
-To change something during a ride, hold the small lock in the corner for a second. The clock keeps running meanwhile, and also while the phone is locked or another app is open.
+To change something during a ride, hold the small lock in the corner for two seconds. The clock keeps running meanwhile, and also while the phone is locked or another app is open.
 
-> A web page cannot block the phone's home gesture. To keep a child in the game, use **Guided Access** on iPhone or **app pinning** on Android.
+> A web page cannot block the home gesture. To keep a child in the game, use **Guided Access** on iPhone and iPad, or **app pinning** on Android.
 
 ## Run it
 
@@ -47,7 +62,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-To try it on a phone in the same network, run `npm run dev -- --host` and open the address it prints. Installing and offline play need HTTPS, or `localhost` with a production build:
+To try it on a phone or tablet in the same network, run `npm run dev -- --host` and open the address it prints. Installing and offline play need HTTPS, or `localhost` with a production build:
 
 ```bash
 npm run build && npm run preview

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { screen, startRide, test, unlock } from './helpers';
+import { inspect, screen, startRide, test, unlock } from './helpers';
 
 test('the manifest is complete and every picture has the promised size', async ({ page }) => {
   await page.goto('/');
@@ -40,7 +40,7 @@ test('the game starts and plays without a network', async ({ page, context }) =>
   await startRide(page);
 });
 
-test('pinching and double taps do not zoom', async ({ page }) => {
+test('pinching moves the camera a little but never zooms the page', async ({ page }) => {
   await page.goto('/');
   const viewport = page.locator('meta[name="viewport"]');
   await expect(viewport).toHaveAttribute('content', /maximum-scale=1, user-scalable=no/);
@@ -65,6 +65,9 @@ test('pinching and double taps do not zoom', async ({ page }) => {
   await page.touchscreen.tap(200, 700);
   await page.touchscreen.tap(200, 700);
   expect(await page.evaluate(() => visualViewport?.scale)).toBe(1);
+  const { zoom } = await inspect(page);
+  expect(zoom).toBeGreaterThan(1.3);
+  expect(zoom).toBeLessThanOrEqual(1.9);
 
   const cancelled = await page.evaluate(() =>
     ['gesturestart', 'dblclick', 'contextmenu'].map(

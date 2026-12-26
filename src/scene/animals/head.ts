@@ -17,7 +17,7 @@ export function drawHead(s: ShapeBuilder, shape: AnimalShape): void {
     }
   }
 
-  s.ball(fur, { at: [0, y, 0], scale: [rx, ry, rx * 0.94] }, 22);
+  s.ball(fur, { at: [0, y, 0], scale: [rx, ry, rx * 0.94] }, 30);
 
   if (has('wool')) {
     for (const [x, up, z] of [
@@ -38,6 +38,25 @@ export function drawHead(s: ShapeBuilder, shape: AnimalShape): void {
         { at: [side * 0.18 * w, y - 0.01, rx * 0.42], scale: [0.25 * w, 0.3 * h, rx * 0.6] },
         14,
       );
+    }
+  }
+  if (has('panda')) {
+    for (const side of SIDES) {
+      s.ball(
+        accent,
+        { at: [side * 0.22 * w, y + 0.02, rx * 0.66], scale: [0.16 * w, 0.2 * h, rx * 0.36] },
+        14,
+      );
+    }
+  }
+  if (has('spout')) {
+    s.tube(accent, 0.035, 0.06, 0.3, { at: [0, y + ry + 0.1, 0] });
+    for (const [x, up] of [
+      [-0.15, 0.3],
+      [0, 0.36],
+      [0.15, 0.3],
+    ] as const) {
+      s.ball(accent, { at: [x, y + ry + up, 0], scale: 0.09 }, 9);
     }
   }
   if (has('spikes')) drawSpikes(s, shape, rx, ry, y);
@@ -86,16 +105,16 @@ function drawSpikes(s: ShapeBuilder, shape: AnimalShape, rx: number, ry: number,
 }
 
 function drawEars(s: ShapeBuilder, shape: AnimalShape, rx: number): void {
-  const { looks, headWidth: w, headHeight: h } = shape;
+  const { looks, has, headWidth: w, headHeight: h } = shape;
   const { fur, belly, accent } = looks;
   for (const side of SIDES) {
     switch (looks.ears) {
       case 'round':
-        s.ball(fur, { at: [side * 0.4 * w, 0.86 * h, 0], scale: [0.19, 0.19, 0.11] }, 12).ball(
-          accent,
-          { at: [side * 0.4 * w, 0.86 * h, 0.06], scale: [0.115, 0.115, 0.08] },
-          10,
-        );
+        s.ball(
+          has('panda') ? accent : fur,
+          { at: [side * 0.4 * w, 0.86 * h, 0], scale: [0.19, 0.19, 0.11] },
+          12,
+        ).ball(accent, { at: [side * 0.4 * w, 0.86 * h, 0.06], scale: [0.115, 0.115, 0.08] }, 10);
         break;
       case 'long':
         s.group({ at: [side * 0.2, 0.86, -0.02], turn: [-0.1, 0, side * -0.16] }, (g) => {
@@ -200,7 +219,7 @@ function drawTop(s: ShapeBuilder, { looks, has }: AnimalShape): void {
 
 function drawFace(s: ShapeBuilder, shape: AnimalShape): void {
   const { looks, has, headWidth: w, headHeight: h, front } = shape;
-  const { fur, accent, face } = looks;
+  const { fur, belly, accent, face } = looks;
   const cheeks = (y: number, x = 0.34): void => {
     for (const side of SIDES) {
       const at = [side * x * w, y * h, front * 0.8] as const;
@@ -212,12 +231,19 @@ function drawFace(s: ShapeBuilder, shape: AnimalShape): void {
   };
 
   switch (face) {
+    case 'snout':
+      s.ball(accent, { at: [0, 0.29 * h, front * 0.86], scale: [0.27 * w, 0.18, 0.19] });
+      for (const side of SIDES) {
+        const at = [side * 0.1, 0.3 * h, front * 0.86 + 0.18] as const;
+        s.ball(INK, { at, scale: [0.038, 0.06, 0.03] }, 9);
+      }
+      cheeks(0.33, 0.42);
+      break;
     case 'muzzle':
-      s.ball(accent, { at: [0, 0.27 * h, front * 0.8], scale: [0.25, 0.18, 0.2] }).ball(
-        INK,
-        { at: [0, 0.35 * h, front * 0.8 + 0.18], scale: [0.09, 0.065, 0.05] },
-        10,
-      );
+      s.ball(has('panda') ? belly : accent, {
+        at: [0, 0.27 * h, front * 0.8],
+        scale: [0.25, 0.18, 0.2],
+      }).ball(INK, { at: [0, 0.35 * h, front * 0.8 + 0.18], scale: [0.09, 0.065, 0.05] }, 10);
       smile(0.24, front * 0.8 + 0.195, 0.07);
       cheeks(0.3, 0.38);
       break;
@@ -317,7 +343,7 @@ function drawFace(s: ShapeBuilder, shape: AnimalShape): void {
 /** Drawn around the origin, so blinking can squash the eyes in place. */
 export function drawEyes(s: ShapeBuilder, shape: AnimalShape): void {
   const { looks, headWidth: w } = shape;
-  const front = shape.front + (shape.has('mask') ? 0.075 : 0);
+  const front = shape.front + (shape.has('mask') || shape.has('panda') ? 0.075 : 0);
   for (const side of SIDES) {
     if (looks.eyes === 'top') {
       const x = side * 0.29 * w;

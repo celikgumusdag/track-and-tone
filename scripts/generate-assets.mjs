@@ -69,8 +69,11 @@ async function open(width, height, scale) {
 }
 
 async function solve(game) {
-  const [left, right] = (await game.locator('#sum-question').innerText()).match(/\d+/g).map(Number);
-  await game.keyboard.type(String(left * right));
+  const [, left, sign, right] = /(\d+) (.) (\d+)/.exec(
+    await game.locator('#sum-question').innerText(),
+  );
+  const [a, b] = [Number(left), Number(right)];
+  await game.keyboard.type(String(sign === '+' ? a + b : sign === '−' ? a - b : a * b));
   await game.locator('.enter').tap();
   await game.locator('#settings').waitFor();
 }
@@ -115,6 +118,24 @@ await ride(wide, 4);
 await wide.waitForTimeout(3500);
 await photo(wide, 'public/screenshots/wide.jpg');
 await wide.close();
+
+// Tablets, upright and on their side, for the README.
+const tabletTicket = await open(834, 1194, 1.25);
+await solve(tabletTicket);
+await tabletTicket.waitForTimeout(2000);
+await photo(tabletTicket, 'docs/tablet-ticket.jpg');
+await tabletTicket.close();
+
+for (const [name, width, height] of [
+  ['tablet-ride', 834, 1194],
+  ['tablet-wide', 1194, 834],
+]) {
+  const tablet = await open(width, height, 1.25);
+  await ride(tablet, 4);
+  await tablet.waitForTimeout(3500);
+  await photo(tablet, `docs/${name}.jpg`);
+  await tablet.close();
+}
 
 // The share image: the live game with the name on top.
 const share = await open(1200, 630, 1);

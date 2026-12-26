@@ -63,11 +63,25 @@ input {
 }
 
 button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
   border: 0;
   background: none;
   padding: 0;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+button svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 :focus-visible {
@@ -191,18 +205,31 @@ body:is([data-screen="playing"], [data-screen="locked"]) .ticket {
 .keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 11px 8px;
 }
 
 .keypad button {
   height: 50px;
-  border-radius: 12px;
-  background: var(--paper-light);
   font: 400 1.5rem / 1 var(--display);
 }
 
-.keypad button:active {
-  background: #fff;
+.keypad svg {
+  width: 30px;
+  stroke-width: 2.6;
+}
+
+/* Every light button is the same raised key, like the red one below it. */
+.keypad button,
+.stepper button {
+  border-radius: 14px;
+  background: var(--paper-light);
+  box-shadow: 0 4px 0 var(--paper-dark);
+}
+
+.keypad button:active,
+.stepper button:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 var(--paper-dark);
 }
 
 .keypad button:disabled {
@@ -211,16 +238,17 @@ body:is([data-screen="playing"], [data-screen="locked"]) .ticket {
 
 .keypad .enter {
   background: var(--ink);
+  box-shadow: 0 4px 0 #0a1a2b;
   color: #fff;
   font-size: 1.2rem;
 }
 
 .keypad .enter:active {
-  background: #0d2036;
+  box-shadow: 0 1px 0 #0a1a2b;
 }
 
 .link {
-  min-height: 44px;
+  min-height: 40px;
   justify-self: center;
   padding: 0 14px;
   font-weight: 650;
@@ -229,42 +257,24 @@ body:is([data-screen="playing"], [data-screen="locked"]) .ticket {
   text-decoration-thickness: 2px;
 }
 
-.presets {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.presets button {
-  height: 60px;
-  border-radius: 12px;
-  background: var(--paper-light);
-  font: 400 1.7rem / 1 var(--display);
-}
-
-.presets button[aria-pressed="true"] {
-  background: var(--ink);
-  color: #fff;
-}
-
 .stepper {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  grid-template-columns: 76px minmax(0, 1fr) 76px;
   align-items: center;
   gap: 8px;
 }
 
 .stepper button {
-  height: 52px;
-  border-radius: 12px;
-  background: var(--paper-light);
-  font: 400 1.8rem / 1 var(--display);
+  height: 72px;
 }
 
-.stepper button:active,
-.presets button:active {
-  background: #fff;
-  color: var(--ink);
+.stepper svg {
+  width: 34px;
+  stroke-width: 4;
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
 }
 
 .stepper label {
@@ -275,14 +285,14 @@ body:is([data-screen="playing"], [data-screen="locked"]) .ticket {
 }
 
 .stepper input {
-  width: 2em;
+  width: 1.5em;
   padding: 0;
   border: 0;
   border-bottom: 3px solid var(--ink);
   border-radius: 0;
   background: none;
   text-align: center;
-  font: 400 2rem / 1.2 var(--display);
+  font: 400 3.4rem / 1.1 var(--display);
   appearance: textfield;
   -moz-appearance: textfield;
   user-select: text;
@@ -293,46 +303,50 @@ body:is([data-screen="playing"], [data-screen="locked"]) .ticket {
   appearance: none;
 }
 
-.volume {
-  display: grid;
-  grid-template-columns: auto repeat(3, minmax(0, 1fr));
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 0;
-  border: 0;
+/* One tray with three equal parts */
+
+.volume h3 {
+  margin-bottom: 6px;
+  font: 650 1rem / 1.2 var(--text);
 }
 
-.volume legend {
-  float: left;
-  padding: 0 8px 0 0;
-  font-weight: 650;
+.segments {
+  display: flex;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--paper-dark);
 }
 
-.volume label {
+.segments label {
   position: relative;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-.volume input {
+.segments input {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
 }
 
-.volume span {
-  display: grid;
-  place-items: center;
+.segments span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 44px;
   border-radius: 12px;
-  background: var(--paper-light);
+  font-weight: 650;
 }
 
-.volume input:checked + span {
+.segments input:checked + span {
   background: var(--ink);
   color: #fff;
 }
 
-.volume input:focus-visible + span {
+.segments input:focus-visible + span {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
@@ -412,7 +426,7 @@ body[data-screen="playing"] .corner {
 
 .corner.holding .corner-ring {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1.2s linear;
+  transition: stroke-dashoffset 2s linear;
 }
 
 /* Time is up */
@@ -475,7 +489,9 @@ body[data-screen="gate"][data-reason="expired"] #game {
   .keypad button {
     height: 44px;
   }
-  .presets button,
+  .stepper button {
+    height: 60px;
+  }
   .primary {
     height: 54px;
     min-height: 54px;
@@ -510,12 +526,102 @@ body[data-screen="gate"][data-reason="expired"] #game {
   .sum {
     font-size: 1.9rem;
   }
+  .stepper button {
+    height: 54px;
+  }
+  .stepper input {
+    font-size: 2.4rem;
+  }
   .keypad {
     grid-template-columns: repeat(4, 1fr);
     gap: 6px;
   }
   .keypad button {
     height: 40px;
+  }
+}
+
+/* Tablets: everything a size up */
+@media (min-width: 700px) and (min-height: 600px) {
+  .brand h1 {
+    font-size: 4.6rem;
+    -webkit-text-stroke-width: 12px;
+  }
+  .ticket {
+    width: 560px;
+    padding: 28px 34px 12px;
+    font-size: 1.15rem;
+  }
+  .ticket h2 {
+    font-size: 2.2rem;
+  }
+  .view {
+    gap: 14px;
+    padding-bottom: 18px;
+  }
+  .version {
+    margin: 0 -34px;
+  }
+  .sum {
+    font-size: 3.3rem;
+  }
+  .keypad button {
+    height: 66px;
+    font-size: 1.9rem;
+  }
+  .keypad .enter {
+    font-size: 1.5rem;
+  }
+  .stepper {
+    grid-template-columns: 110px minmax(0, 1fr) 110px;
+  }
+  .stepper button {
+    height: 96px;
+  }
+  .stepper input {
+    font-size: 4.6rem;
+  }
+  .segments span {
+    height: 58px;
+  }
+  .primary {
+    min-height: 80px;
+    font-size: 2rem;
+  }
+  .corner {
+    width: 60px;
+    height: 60px;
+  }
+  body[data-screen="locked"] .unlock {
+    min-height: 68px;
+    font-size: 1.3rem;
+    border-radius: 34px;
+    padding: 0 30px 0 18px;
+  }
+  .unlock svg {
+    width: 44px;
+  }
+}
+
+/* A tablet or computer on its side: ticket on the right, planet on the left */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 600px) {
+  .ticket {
+    left: auto;
+    right: max(24px, env(safe-area-inset-right));
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+    width: min(500px, 46vw);
+    max-height: calc(100dvh - 32px);
+  }
+  .brand {
+    right: 50%;
+  }
+  .view {
+    gap: 10px;
+  }
+  .keypad button {
+    height: 58px;
   }
 }
 

@@ -55,3 +55,21 @@ export function shapePlanet(geometry: THREE.BufferGeometry): THREE.BufferGeometr
   geometry.computeVertexNormals();
   return geometry;
 }
+
+/**
+ * Where animals wait for the train: three in front, three inside the track, one
+ * on each side and three behind the planet, for children who spin it around.
+ */
+export const WAITING_SPOTS = [
+  { angle: -0.68, distance: 5.35 },
+  { angle: 0, distance: 5.45 },
+  { angle: 0.68, distance: 5.35 },
+  { angle: 0, distance: 2.15 },
+  { angle: 2.1, distance: 2.15 },
+  { angle: -2.1, distance: 2.15 },
+  { angle: -1.42, distance: 5.35 },
+  { angle: 1.42, distance: 5.35 },
+  { angle: Math.PI - 0.68, distance: 5.35 },
+  { angle: Math.PI, distance: 5.45 },
+  { angle: Math.PI + 0.68, distance: 5.35 },
+] as const;

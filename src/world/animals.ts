@@ -3,7 +3,8 @@ import type { InstrumentId } from '../audio/instruments';
 import type { Role } from '../music/types';
 
 export type Ears = 'round' | 'long' | 'pointed' | 'floppy' | 'elephant' | 'side' | 'tufts' | 'none';
-export type Face = 'muzzle' | 'beak' | 'bigBeak' | 'curvedBeak' | 'wide' | 'trunk' | 'long' | 'dot';
+export type Face =
+  'muzzle' | 'beak' | 'bigBeak' | 'curvedBeak' | 'wide' | 'trunk' | 'long' | 'dot' | 'snout';
 export type Extra =
   | 'antlers'
   | 'arms8'
@@ -14,10 +15,12 @@ export type Extra =
   | 'mane'
   | 'mask'
   | 'mohawk'
+  | 'panda'
   | 'patches'
   | 'fin'
   | 'shell'
   | 'spikes'
+  | 'spout'
   | 'stripes'
   | 'tusks'
   | 'whiskers'
@@ -174,6 +177,49 @@ const MEADOW: Animal[] = [
     },
     call: { syllables: chirps(1150, 1650, 0.07, 3, 0.07), buzz: 0.15, mouth: 1900 },
   },
+  {
+    id: 'cat',
+    role: 'lead',
+    instrument: 'harmonica',
+    looks: {
+      fur: '#8d93ab',
+      belly: '#f4f1fa',
+      accent: '#ff93ab',
+      ears: 'pointed',
+      face: 'dot',
+      tail: 'thin',
+      extras: ['whiskers', 'mask'],
+    },
+    call: {
+      syllables: [
+        { from: 520, to: 880, seconds: 0.18 },
+        { from: 880, to: 470, seconds: 0.35 },
+      ],
+      buzz: 0.5,
+      mouth: 1500,
+    },
+  },
+  {
+    id: 'pig',
+    role: 'chords',
+    instrument: 'ukulele',
+    looks: {
+      fur: '#ffa9bd',
+      belly: '#ffd3dd',
+      accent: '#ff7f9f',
+      ears: 'pointed',
+      face: 'snout',
+      tail: 'thin',
+      body: [1.14, 1],
+    },
+    call: {
+      syllables: chirps(260, 190, 0.13, 3, 0.06),
+      buzz: 1,
+      mouth: 850,
+      flutter: 34,
+      flutterDepth: 0.6,
+    },
+  },
 ];
 
 const SAVANNA: Animal[] = [
@@ -309,6 +355,50 @@ const SAVANNA: Animal[] = [
     },
     call: { syllables: chirps(520, 900, 0.1, 4, 0.03), buzz: 0.4, mouth: 1100 },
   },
+  {
+    id: 'tiger',
+    role: 'drums',
+    instrument: 'bongos',
+    looks: {
+      fur: '#ff9326',
+      belly: '#fff3df',
+      accent: '#3a2a22',
+      ears: 'round',
+      face: 'dot',
+      tail: 'thin',
+      extras: ['stripes', 'mask', 'whiskers'],
+    },
+    call: {
+      syllables: [{ from: 210, to: 140, seconds: 0.45 }],
+      buzz: 1,
+      mouth: 760,
+      flutter: 36,
+      flutterDepth: 0.5,
+      breath: 0.15,
+    },
+  },
+  {
+    id: 'hippo',
+    role: 'bass',
+    instrument: 'bassMarimba',
+    looks: {
+      fur: '#a594c4',
+      belly: '#d3c5e8',
+      accent: '#e6b6cc',
+      ears: 'round',
+      face: 'snout',
+      tail: 'thin',
+      head: [1.14, 0.94],
+      body: [1.22, 1],
+    },
+    call: {
+      syllables: chirps(140, 100, 0.2, 2, 0.08),
+      buzz: 1,
+      mouth: 480,
+      flutter: 20,
+      flutterDepth: 0.5,
+    },
+  },
 ];
 
 const SNOW: Animal[] = [
@@ -432,6 +522,42 @@ const SNOW: Animal[] = [
       flutterDepth: 0.5,
     },
   },
+  {
+    id: 'polarbear',
+    role: 'bass',
+    instrument: 'doubleBass',
+    looks: {
+      fur: '#f6f2e8',
+      belly: '#ffffff',
+      accent: '#d6e3f0',
+      ears: 'round',
+      face: 'muzzle',
+      tail: 'puff',
+      body: [1.16, 1.06],
+    },
+    call: {
+      syllables: [{ from: 190, to: 130, seconds: 0.55 }],
+      buzz: 0.8,
+      mouth: 480,
+      flutter: 20,
+      flutterDepth: 0.4,
+    },
+  },
+  {
+    id: 'panda',
+    role: 'sparkle',
+    instrument: 'xylophone',
+    looks: {
+      fur: '#fbfaf6',
+      belly: '#ffffff',
+      accent: '#38323f',
+      ears: 'round',
+      face: 'muzzle',
+      tail: 'puff',
+      extras: ['panda'],
+    },
+    call: { syllables: chirps(700, 980, 0.09, 3, 0.06), buzz: 0.3, mouth: 1300 },
+  },
 ];
 
 const BEACH: Animal[] = [
@@ -542,6 +668,45 @@ const BEACH: Animal[] = [
       extras: ['spikes', 'flippers'],
     },
     call: { syllables: [{ from: 620, to: 240, seconds: 0.3 }], buzz: 0.2, mouth: 800, breath: 0.3 },
+  },
+  {
+    id: 'duck',
+    role: 'lead',
+    instrument: 'harmonica',
+    looks: {
+      fur: '#ffd93b',
+      belly: '#fff3a8',
+      accent: '#ff8a1f',
+      ears: 'none',
+      face: 'beak',
+      tail: 'feathers',
+      extras: ['wings'],
+    },
+    call: { syllables: chirps(620, 430, 0.14, 3, 0.05), buzz: 1, mouth: 1700 },
+  },
+  {
+    id: 'whale',
+    role: 'bass',
+    instrument: 'tuba',
+    looks: {
+      fur: '#5b7fd1',
+      belly: '#e8f1ff',
+      accent: '#8fd8ff',
+      ears: 'none',
+      face: 'wide',
+      tail: 'fluke',
+      head: [1.2, 0.96],
+      body: [1.2, 0.94],
+      extras: ['flippers', 'spout'],
+    },
+    call: {
+      syllables: [
+        { from: 180, to: 420, seconds: 0.5 },
+        { from: 420, to: 230, seconds: 0.45 },
+      ],
+      buzz: 0.2,
+      mouth: 640,
+    },
   },
 ];
 

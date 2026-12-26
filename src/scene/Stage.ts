@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { type View, WHOLE } from '../game/PinchView';
+import { Quality } from './quality';
+import { createReflections } from './shapes';
 
 const FIELD_OF_VIEW = 28;
 /** How steeply the camera looks down. */
@@ -7,10 +10,6 @@ const TARGET = new THREE.Vector3(0, 1.15, 0);
 /** Half the width and height of what must stay visible, in scene units. */
 const HALF_WIDTH = 5.05;
 const HALF_HEIGHT = 5.7;
-/** Pixel ratios to try, best first, until the phone keeps up. */
-const QUALITY = [2, 1.5, 1.2, 1, 0.75] as const;
-const SLOW_FRAME_MS = 27;
-
 /** Shares of the screen hidden from below and from the right. */
 export interface Cover {
   bottom: number;
@@ -30,15 +29,19 @@ export class Stage {
   private covered: Cover = NOTHING_COVERED;
   /** Follows `covered` smoothly, so the planet glides into place. */
   private coveredNow: Cover = NOTHING_COVERED;
-  private quality = 0;
-  private frameMs = 16;
+  private view: View = WHOLE;
+  /** How far the camera has walked around the planet, in radians. */
+  private orbit = 0;
+  private readonly quality = new Quality();
   private last = 0;
   private running = false;
+  private evenFrame = false;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly onFrame: (seconds: number, time: number) => void,
-    private readonly onResize: (aspect: number, pixelsPerUnit: number) => void,
+    /** Reports the shape of the screen and the pixels per scene unit at distance 1. */
+    private readonly onAim: (aspect: number, pixelsPerUnit: number) => void,
   ) {
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -47,6 +50,9 @@ export class Stage {
     });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.scene.environment = createReflections(this.renderer);
+    this.scene.environmentIntensity = 0.42;
     new ResizeObserver(() => this.resize()).observe(canvas);
   }
 
@@ -71,15 +77,28 @@ export class Stage {
     this.covered = cover;
   }
 
+  /** Walks the camera around the planet. */
+  turnTo(orbit: number): void {
+    if (Math.abs(orbit - this.orbit) < 0.0002) return;
+    this.orbit = orbit;
+    this.aim();
+  }
+
+  /** Shows a part of the picture in full sharpness. */
+  look(view: View): void {
+    if (view === this.view) return;
+    this.view = view;
+    this.aim();
+  }
+
   resize(): void {
     this.width = Math.max(1, this.canvas.clientWidth);
     this.height = Math.max(1, this.canvas.clientHeight);
-    const ratio = Math.min(window.devicePixelRatio, QUALITY[this.quality] ?? 1);
-    this.renderer.setPixelRatio(ratio);
+    this.quality.fit(this.width, this.height, window.devicePixelRatio);
+    this.renderer.setPixelRatio(this.quality.ratio);
     this.renderer.setSize(this.width, this.height, false);
     this.aim();
-    const tan = Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2));
-    this.onResize(this.width / this.height, (this.height * ratio) / (2 * tan));
+    this.renderer.shadowMap.needsUpdate = true;
     if (!this.running) this.renderer.render(this.scene, this.camera);
   }
 
@@ -93,7 +112,7 @@ export class Stage {
   unitAt(point: THREE.Vector3): number {
     const depth = point.distanceTo(this.camera.position);
     const tan = Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2));
-    return this.height / (2 * tan * depth);
+    return (this.height * this.view.zoom) / (2 * tan * depth);
   }
 
   rayAt(x: number, y: number): THREE.Raycaster {
@@ -118,9 +137,12 @@ export class Stage {
     this.last = now;
     // A long gap means the page was away; carry on as if nothing happened.
     const seconds = Math.min(elapsed, 60) / 1000;
-    this.watchSpeed(elapsed);
+    if (this.quality.watch(elapsed)) this.resize();
     this.followCover(seconds);
     this.onFrame(seconds, now / 1000);
+    // Shadows at half the speed look the same and leave time for more pixels.
+    this.evenFrame = !this.evenFrame;
+    this.renderer.shadowMap.needsUpdate = this.evenFrame;
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -143,7 +165,11 @@ export class Stage {
       HALF_HEIGHT / (tan * (1 - coveredNow.bottom)),
     );
     camera.position
-      .set(0, Math.sin(ELEVATION), Math.cos(ELEVATION))
+      .set(
+        Math.sin(this.orbit) * Math.cos(ELEVATION),
+        Math.sin(ELEVATION),
+        Math.cos(this.orbit) * Math.cos(ELEVATION),
+      )
       .multiplyScalar(distance + 4)
       .add(TARGET);
     camera.lookAt(TARGET);
@@ -155,20 +181,11 @@ export class Stage {
     const tuck = Math.min(coveredNow.bottom, 0.5) * 0.17;
     const shiftY = (coveredNow.bottom / 2 - down - tuck) * height;
     const shiftX = (coveredNow.right / 2) * width;
-    camera.setViewOffset(width, height, shiftX, shiftY, width, height);
+    const { zoom, x, y } = this.view;
+    camera.setViewOffset(width, height, shiftX + x, shiftY + y, width / zoom, height / zoom);
     camera.updateMatrixWorld();
+    const pixels = (height * this.renderer.getPixelRatio() * zoom) / (2 * tan);
+    this.onAim(aspect, pixels);
     this.facing.copy(camera.position).sub(TARGET).setY(0).normalize();
-  }
-
-  private watchSpeed(elapsed: number): void {
-    // Longer gaps are a hidden page, not a slow phone.
-    if (elapsed > 1000) return;
-    this.frameMs += (elapsed - this.frameMs) * 0.02;
-    const canDrop = this.quality < QUALITY.length - 1;
-    if (this.frameMs > SLOW_FRAME_MS && canDrop) {
-      this.quality++;
-      this.frameMs = 16;
-      this.resize();
-    }
   }
 }

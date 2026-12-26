@@ -9,7 +9,7 @@
     <title>Track & Tone</title>
     <meta
       name="description"
-      content="A cozy musical train for little kids. Tap an animal, it hops aboard and joins the band. Grown-ups set how long the ride lasts."
+      content="A cozy musical train for children aged 3 to 6. Tap an animal, it hops aboard and joins the band. Grown-ups set how long the ride lasts."
     />
     <meta name="theme-color" content="#4db5e4" />
     <meta name="color-scheme" content="light" />
@@ -30,7 +30,7 @@
     <meta property="og:title" content="Track & Tone" />
     <meta
       property="og:description"
-      content="Tap an animal, it hops aboard and joins the band. A musical train for little kids, with a timer for grown-ups."
+      content="Tap an animal, it hops aboard and joins the band. A musical train for ages 3 to 6, with a timer for grown-ups."
     />
     <meta property="og:url" content="%SITE_URL%" />
     <meta property="og:image" content="%SITE_URL%og.jpg" />
@@ -45,7 +45,7 @@
     <meta name="twitter:title" content="Track & Tone" />
     <meta
       name="twitter:description"
-      content="Tap an animal, it hops aboard and joins the band. A musical train for little kids, with a timer for grown-ups."
+      content="Tap an animal, it hops aboard and joins the band. A musical train for ages 3 to 6, with a timer for grown-ups."
     />
     <meta name="twitter:image" content="%SITE_URL%og.jpg" />
   </head>
@@ -104,30 +104,35 @@
 
       <section id="settings" class="view" aria-labelledby="settings-title" hidden>
         <h2 id="settings-title">How long is the ride?</h2>
-        <div id="presets" class="presets" role="group" aria-label="Minutes"></div>
         <div class="stepper">
-          <button id="fewer" type="button" aria-label="One minute less">&minus;</button>
+          <button id="fewer" type="button" aria-label="One minute less">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+          </button>
           <label>
-            <input id="minutes" type="number" inputmode="numeric" min="1" max="60" step="1" aria-label="Minutes" />
+            <input id="minutes" type="number" inputmode="numeric" min="1" max="15" step="1" aria-label="Minutes" />
             <span id="minutes-unit">minutes</span>
           </label>
-          <button id="more" type="button" aria-label="One minute more">+</button>
+          <button id="more" type="button" aria-label="One minute more">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
+          </button>
         </div>
-        <fieldset class="volume">
-          <legend>Sound</legend>
-          <label><input type="radio" name="volume" value="quiet" /><span>Quiet</span></label>
-          <label><input type="radio" name="volume" value="normal" /><span>Normal</span></label>
-          <label><input type="radio" name="volume" value="loud" /><span>Loud</span></label>
-        </fieldset>
+        <div class="volume" role="radiogroup" aria-labelledby="volume-title">
+          <h3 id="volume-title">Sound</h3>
+          <div class="segments">
+            <label><input type="radio" name="volume" value="quiet" /><span>Quiet</span></label>
+            <label><input type="radio" name="volume" value="normal" /><span>Normal</span></label>
+            <label><input type="radio" name="volume" value="loud" /><span>Loud</span></label>
+          </div>
+        </div>
         <button id="start" class="primary" type="button">Start the ride</button>
         <button id="continue" class="link" type="button" hidden></button>
         <div class="stub">
-          <button id="install" class="link" type="button" hidden>Install on this phone</button>
+          <button id="install" class="link" type="button" hidden>Install on this device</button>
           <p id="install-iphone" hidden>To install, tap Share, then Add to Home Screen.</p>
           <details>
             <summary>Keep your child in the game</summary>
             <p>
-              A web page can't block the phone's home gesture. On iPhone, turn on Guided Access in
+              A web page can't block the home gesture. On iPhone and iPad, turn on Guided Access in
               Settings under Accessibility. On Android, turn on app pinning in the security settings.
             </p>
           </details>

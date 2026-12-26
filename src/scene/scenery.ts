@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { World } from '../world/worlds';
-import { orient, spotAt, uprightAt } from './ground';
+import { orient, spotAt, TRACK_RADIUS, uprightAt, WAITING_SPOTS } from './ground';
 import { ShapeBuilder, type Vec3 } from './shapes';
 
 type Draw = (shapes: ShapeBuilder) => void;
@@ -222,43 +222,53 @@ interface Place {
   size?: number;
 }
 
+/** The building in the middle. It turns with the camera, so its door is always in sight. */
+export const LANDMARKS: Record<World['scenery'], Draw> = {
+  meadow: windmill,
+  savanna: baobab,
+  snow: igloo,
+  beach: lighthouse,
+};
+
+/** Tall things stand at the sides, where they never hide a waiting animal. */
 const LAYOUTS: Record<World['scenery'], Place[]> = {
   meadow: [
-    { draw: windmill, angle: 180, distance: 2.3, size: 1.32 },
-    { draw: roundTree('#3f9b4f', '#6cc65d'), angle: 128, distance: 5.2 },
-    { draw: roundTree('#4fae55', '#83d066'), angle: 163, distance: 5.35, size: 1.2 },
-    { draw: roundTree('#3f9b4f', '#6cc65d'), angle: 205, distance: 5.3, size: 0.9 },
-    { draw: roundTree('#f29b38', '#ffc14d'), angle: 236, distance: 5.2, size: 1.05 },
-    { draw: mushroom, angle: 96, distance: 5.25 },
-    { draw: mushroom, angle: 88, distance: 5.5, size: 0.7 },
-    { draw: bush('#4fae55', '#ff7fa8'), angle: 268, distance: 5.2 },
-    { draw: bush('#3f9b4f', '#ffd23f'), angle: 230, distance: 1.9, size: 0.8 },
+    { draw: roundTree('#3f9b4f', '#6cc65d'), angle: 72, distance: 5.35 },
+    { draw: roundTree('#f29b38', '#ffc14d'), angle: 94, distance: 5.3, size: 1.1 },
+    { draw: roundTree('#4fae55', '#83d066'), angle: 114, distance: 5.4, size: 1.2 },
+    { draw: roundTree('#4fae55', '#83d066'), angle: 246, distance: 5.35, size: 1.15 },
+    { draw: roundTree('#3f9b4f', '#6cc65d'), angle: 266, distance: 5.4, size: 0.95 },
+    { draw: mushroom, angle: 284, distance: 5.2 },
+    { draw: mushroom, angle: 289, distance: 5.45, size: 0.7 },
+    { draw: bush('#4fae55', '#ff7fa8'), angle: 20, distance: 5.7, size: 0.7 },
+    { draw: bush('#3f9b4f', '#ffd23f'), angle: 160, distance: 5.6, size: 0.8 },
+    { draw: mushroom, angle: 200, distance: 5.6, size: 0.8 },
   ],
   savanna: [
-    { draw: baobab, angle: 180, distance: 2.3, size: 1.32 },
-    { draw: acacia, angle: 134, distance: 5.25, size: 1.1 },
-    { draw: acacia, angle: 212, distance: 5.3, size: 1.25 },
-    { draw: cactus, angle: 98, distance: 5.2 },
-    { draw: rock('#c97f56'), angle: 168, distance: 5.4, size: 1.6 },
-    { draw: rock('#b86f4a'), angle: 262, distance: 5.3, size: 1.2 },
-    { draw: cactus, angle: 242, distance: 5.2, size: 0.85 },
+    { draw: acacia, angle: 80, distance: 5.35, size: 1.15 },
+    { draw: cactus, angle: 104, distance: 5.3 },
+    { draw: rock('#c97f56'), angle: 116, distance: 5.4, size: 1.3 },
+    { draw: acacia, angle: 252, distance: 5.35, size: 1.25 },
+    { draw: cactus, angle: 274, distance: 5.3, size: 0.85 },
+    { draw: rock('#b86f4a'), angle: 290, distance: 5.4, size: 1 },
+    { draw: rock('#c97f56'), angle: 160, distance: 5.6, size: 0.8 },
   ],
   snow: [
-    { draw: igloo, angle: 180, distance: 2.2, size: 1.3 },
-    { draw: pine, angle: 126, distance: 5.2 },
-    { draw: pine, angle: 152, distance: 5.35, size: 1.25 },
-    { draw: pine, angle: 200, distance: 5.3, size: 0.95 },
-    { draw: pine, angle: 226, distance: 5.25, size: 1.2 },
-    { draw: rock('#cfe2f7'), angle: 94, distance: 5.3, size: 1.2 },
-    { draw: rock('#ffffff'), angle: 264, distance: 5.3, size: 1.4 },
+    { draw: pine, angle: 74, distance: 5.35, size: 0.95 },
+    { draw: pine, angle: 95, distance: 5.35, size: 1.25 },
+    { draw: pine, angle: 114, distance: 5.4 },
+    { draw: pine, angle: 246, distance: 5.35, size: 1.2 },
+    { draw: pine, angle: 267, distance: 5.4, size: 0.95 },
+    { draw: rock('#cfe2f7'), angle: 288, distance: 5.4, size: 1.1 },
+    { draw: rock('#ffffff'), angle: 200, distance: 5.6 },
   ],
   beach: [
-    { draw: lighthouse, angle: 180, distance: 2.3, size: 1.32 },
-    { draw: palm, angle: 132, distance: 5.15, size: 1.1 },
-    { draw: palm, angle: 158, distance: 5.3, size: 1.3 },
-    { draw: palm, angle: 218, distance: 5.2, size: 1.15 },
-    { draw: parasol, angle: 246, distance: 5.15, size: 1.05 },
-    { draw: rock('#e79a6f'), angle: 97, distance: 5.2 },
+    { draw: palm, angle: 78, distance: 5.3, size: 1.1 },
+    { draw: palm, angle: 108, distance: 5.35, size: 1.3 },
+    { draw: parasol, angle: 94, distance: 5.4 },
+    { draw: palm, angle: 256, distance: 5.35, size: 1.2 },
+    { draw: parasol, angle: 278, distance: 5.35, size: 1.05 },
+    { draw: rock('#e79a6f'), angle: 160, distance: 5.6, size: 0.8 },
   ],
 };
 
@@ -271,6 +281,85 @@ export function buildScenery(world: World): THREE.BufferGeometry {
     const turn = new THREE.Euler().setFromQuaternion(orient(uprightAt(normal, 0.35), front));
     shapes.group(
       { at: [position.x, position.y, position.z], turn: [turn.x, turn.y, turn.z], scale: size },
+      draw,
+    );
+  }
+  return shapes.build();
+}
+
+const COVER: Record<World['scenery'], Draw[]> = {
+  meadow: [
+    tuft('#5db04a', '#8fdc68'),
+    tuft('#6cc653', '#a5e67f'),
+    (s) => blossom(s, '#ffffff'),
+    (s) => blossom(s, '#ffd23f'),
+    (s) => blossom(s, '#ff9ec4'),
+  ],
+  savanna: [tuft('#c98a34', '#f6d27a'), tuft('#b8792c', '#e9bd5c'), rock('#c97f56')],
+  snow: [
+    (s) => s.ball('#ffffff', { scale: [0.3, 0.13, 0.24] }, 14),
+    (s) => s.ball('#dcebfb', { scale: [0.2, 0.1, 0.17] }, 12),
+    tuft('#a8cdf0', '#ffffff'),
+  ],
+  beach: [
+    (s) => s.ball('#fff1e0', { at: [0, 0.03, 0], scale: [0.13, 0.07, 0.1] }, 12),
+    (s) => s.ball('#ffb3a0', { at: [0, 0.03, 0], scale: [0.1, 0.06, 0.09] }, 12),
+    tuft('#7fae5a', '#b7d98a'),
+  ],
+};
+
+function tuft(dark: string, light: string): Draw {
+  return (s) => {
+    for (const [x, height, lean] of [
+      [0, 0.34, 0.05],
+      [0.09, 0.26, -0.4],
+      [-0.09, 0.28, 0.42],
+      [0.03, 0.2, -0.75],
+    ] as const) {
+      const color = height > 0.27 ? light : dark;
+      s.cone(color, 0.038, height, { at: [x, height / 2, 0], turn: [0.1, 0, lean] }, 6);
+    }
+  };
+}
+
+function blossom(s: ShapeBuilder, color: string): void {
+  s.tube('#4c9f42', 0.012, 0.016, 0.18, { at: [0, 0.09, 0] }, 5);
+  for (let i = 0; i < 5; i++) {
+    const angle = (i / 5) * Math.PI * 2;
+    const at = [Math.cos(angle) * 0.055, 0.19, Math.sin(angle) * 0.055] as const;
+    s.ball(color, { at, scale: [0.042, 0.02, 0.042] }, 8);
+  }
+  s.ball(color === '#ffd23f' ? '#ff9f2e' : '#ffd23f', { at: [0, 0.2, 0], scale: 0.034 }, 8);
+}
+
+/** Grass, flowers, snow heaps and shells between the larger things. */
+export function buildGroundCover(world: World): THREE.BufferGeometry {
+  const shapes = new ShapeBuilder();
+  const kinds = COVER[world.scenery];
+  const front = new THREE.Vector3(0, 0, 1);
+  // The golden angle spreads the pieces evenly without a visible pattern.
+  for (let i = 0; i < 190; i++) {
+    const angle = i * 2.39996;
+    const distance = Math.sqrt((i + 0.5) / 190) * 5.75;
+    if (distance < 1.2) continue;
+    if (Math.abs(distance - TRACK_RADIUS) < 0.78) continue;
+    const { position, normal } = spotAt(angle, distance);
+    if (
+      WAITING_SPOTS.some(
+        (spot) => spotAt(spot.angle, spot.distance).position.distanceTo(position) < 0.95,
+      )
+    ) {
+      continue;
+    }
+    const draw = kinds[(i * 7) % kinds.length];
+    if (!draw) continue;
+    const turn = new THREE.Euler().setFromQuaternion(orient(uprightAt(normal, 0.3), front));
+    shapes.group(
+      {
+        at: [position.x, position.y, position.z],
+        turn: [turn.x, turn.y, turn.z],
+        scale: 0.8 + ((i * 13) % 7) * 0.08,
+      },
       draw,
     );
   }
