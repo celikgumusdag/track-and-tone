@@ -97,7 +97,7 @@ The number at the top of this page should match the one on the parents' ticket i
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.2.0** | "Parents" instead of "grown-ups". Tests and deployment run separately. Version history here | [compare](https://github.com/celikgumusdag/track-and-tone/compare/94c10dd...main) |
+| **1.2.0** | The game now says "Parents". Tests and deployment run separately. Version history here | [compare](https://github.com/celikgumusdag/track-and-tone/compare/94c10dd...d50751f) |
 | **1.1.1** | Always loads the newest files. Faster tests. Plain version number | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dfa70ed...94c10dd) |
 | **1.1.0** | Tablet layout, 32 animals, sharper picture, more effects, pinch zoom, swipe around the planet, flashing hint circle, 1 to 15 minutes, ages 3 to 6 | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f4b2474...dfa70ed) |
 | **1.0.2** | Lighter graphics on slow phones | [compare](https://github.com/celikgumusdag/track-and-tone/compare/442875e...f4b2474) |
