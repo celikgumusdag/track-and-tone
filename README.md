@@ -23,7 +23,6 @@
   <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/track-and-tone/test.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white&amp;style=for-the-badge" alt="CI status"></a>
   <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/track-and-tone/deploy.yml?branch=main&amp;label=Deploy&amp;logo=githubactions&amp;logoColor=white&amp;style=for-the-badge" alt="Deploy status"></a>
   <br>
-  <br>
 </p>
 
 <p align="center">

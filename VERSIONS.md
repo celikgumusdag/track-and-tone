@@ -4,7 +4,8 @@ The version badge in the [README](README.md) should match the one on the parents
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.3.15** | Clearer section names in the README | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dfd337f...main) |
+| **1.4.0** | Readme changes completed | [compare](https://github.com/celikgumusdag/track-and-tone/compare/b07efe5...main) |
+| **1.3.15** | Clearer section names in the README | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dfd337f...b07efe5) |
 | **1.3.14** | Version notes in their own file, shorter README | [compare](https://github.com/celikgumusdag/track-and-tone/compare/86e3d1f...dfd337f) |
 | **1.3.13** | Larger badges | [compare](https://github.com/celikgumusdag/track-and-tone/compare/0bfb111...86e3d1f) |
 | **1.3.12** | A Play button that is really bigger | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1b04745...0bfb111) |
