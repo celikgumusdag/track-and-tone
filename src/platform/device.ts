@@ -68,11 +68,12 @@ export function watchInstallOffer(onChange: (offer: InstallOffer) => void): void
   window.addEventListener('appinstalled', () => onChange(null));
 }
 
-export function registerServiceWorker(): void {
-  if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((error: unknown) => {
-      console.warn('The game will not work offline:', error);
-    });
-  });
+export async function registerServiceWorker(): Promise<void> {
+  if (import.meta.env.DEV) return;
+  try {
+    // Merely looking at `serviceWorker` throws inside a sandboxed frame.
+    await navigator.serviceWorker?.register('./sw.js');
+  } catch (error) {
+    console.warn('The game will not work offline:', error);
+  }
 }

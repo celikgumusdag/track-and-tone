@@ -15,7 +15,7 @@ const app = new App(game, audio, orchestra, new ScreenLight());
 
 element('version').textContent = __APP_VERSION__;
 blockBrowserGestures(canvas);
-registerServiceWorker();
+void registerServiceWorker();
 
 canvas.addEventListener('pointerdown', (event) => {
   app.wakeSound();
