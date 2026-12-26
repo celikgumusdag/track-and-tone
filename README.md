@@ -79,7 +79,7 @@ To change something during a ride, hold the small lock in the corner for two sec
 
 > A web page cannot block the home gesture. To keep a child in the game, use **Guided Access** on iPhone and iPad, or **app pinning** on Android.
 
-## Run it
+## Local development
 
 See [REQUIREMENTS.md](REQUIREMENTS.md) for everything you need.
 
@@ -107,7 +107,7 @@ npm run test:e2e                      # real browser: gate, lock, sound, offline
 
 The browser tests run the game but skip the drawing, so they finish in about a minute without a graphics card.
 
-## How it works
+## Architecture
 
 TypeScript, Three.js and the Web Audio API, built with Vite. There are no image, model or audio files: animals, scenery and every sound are made in code. The whole game is under 1 MB and works offline. With a network it always loads the newest files; the saved copy is only used without one.
 
