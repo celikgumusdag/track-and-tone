@@ -97,11 +97,15 @@ export async function settle(page: Page): Promise<void> {
     .toBeLessThan(2);
 }
 
-/** Taps the first waiting animal and returns its name. */
+/**
+ * Taps the first waiting animal on the screen and returns its name. The world is
+ * picked at random, and in some of them the first animal stands past the edge.
+ */
 export async function tapAnimal(page: Page): Promise<string> {
   await settle(page);
   const { waiting } = await inspect(page);
-  const animal = waiting.find(({ behind }) => !behind);
+  const width = page.viewportSize()?.width ?? 0;
+  const animal = waiting.find(({ x, behind }) => !behind && x > 20 && x < width - 20);
   if (!animal) throw new Error('No animal is waiting');
   await page.touchscreen.tap(animal.x, animal.y);
   return animal.id;
