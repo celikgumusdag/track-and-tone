@@ -26,6 +26,13 @@ export const inspect = (page: Page): Promise<Inspection> =>
     (window as unknown as { trackAndTone: { inspect(): Inspection } }).trackAndTone.inspect(),
   );
 
+/** Opens the game with a clock that only moves when the test says so. */
+export async function freezeTime(page: Page): Promise<void> {
+  await page.clock.install({ time: new Date('2026-06-01T10:00:00') });
+  await page.goto('/');
+  await page.clock.pauseAt(new Date('2026-06-01T11:00:00'));
+}
+
 export const screen = (page: Page) => page.locator('body');
 
 export async function typeAnswer(page: Page, offset = 0): Promise<void> {
@@ -49,8 +56,25 @@ export async function startRide(page: Page, minutes = 3): Promise<void> {
   await expect(screen(page)).toHaveAttribute('data-screen', 'playing');
 }
 
+/** Waits until the camera has stopped gliding, so a tap lands where it was aimed. */
+export async function settle(page: Page): Promise<void> {
+  let last = Number.NaN;
+  await expect
+    .poll(
+      async () => {
+        const y = (await inspect(page)).waiting.at(-1)?.y ?? 0;
+        const moved = Math.abs(y - last);
+        last = y;
+        return moved;
+      },
+      { timeout: 60_000, intervals: [400] },
+    )
+    .toBeLessThan(2);
+}
+
 /** Taps the first waiting animal and returns its name. */
 export async function tapAnimal(page: Page): Promise<string> {
+  await settle(page);
   const { waiting } = await inspect(page);
   const [animal] = waiting;
   if (!animal) throw new Error('No animal is waiting');

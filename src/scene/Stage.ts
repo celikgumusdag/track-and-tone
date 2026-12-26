@@ -8,7 +8,7 @@ const TARGET = new THREE.Vector3(0, 1.15, 0);
 const HALF_WIDTH = 5.05;
 const HALF_HEIGHT = 5.7;
 /** Pixel ratios to try, best first, until the phone keeps up. */
-const QUALITY = [2, 1.5, 1.2, 1] as const;
+const QUALITY = [2, 1.5, 1.2, 1, 0.75] as const;
 const SLOW_FRAME_MS = 27;
 
 /** Shares of the screen hidden from below and from the right. */
@@ -161,7 +161,8 @@ export class Stage {
   }
 
   private watchSpeed(elapsed: number): void {
-    if (elapsed > 200) return;
+    // Longer gaps are a hidden page, not a slow phone.
+    if (elapsed > 1000) return;
     this.frameMs += (elapsed - this.frameMs) * 0.02;
     const canDrop = this.quality < QUALITY.length - 1;
     if (this.frameMs > SLOW_FRAME_MS && canDrop) {

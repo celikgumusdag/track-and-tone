@@ -1,5 +1,14 @@
 import { expect } from '@playwright/test';
-import { inspect, screen, startRide, tapAnimal, test, typeAnswer, unlock } from './helpers';
+import {
+  freezeTime,
+  inspect,
+  screen,
+  startRide,
+  tapAnimal,
+  test,
+  typeAnswer,
+  unlock,
+} from './helpers';
 
 test('the settings stay closed until the math question is solved', async ({ page }) => {
   await page.goto('/');
@@ -14,8 +23,7 @@ test('the settings stay closed until the math question is solved', async ({ page
 });
 
 test('three wrong answers bring a pause', async ({ page }) => {
-  await page.clock.install();
-  await page.goto('/');
+  await freezeTime(page);
   for (let i = 0; i < 3; i++) await typeAnswer(page, 1);
   await expect(page.getByRole('alert')).toContainText('Too many tries');
   await expect(page.getByRole('button', { name: 'Check' })).toBeDisabled();
@@ -55,10 +63,7 @@ test('animals get on and off, and the balloon changes the world', async ({ page 
 });
 
 test('the game locks at the exact end and only a grown-up can start again', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-06-01T10:00:00') });
-  await page.goto('/');
-  // From here on time only moves when the test says so.
-  await page.clock.pauseAt(new Date('2026-06-01T11:00:00'));
+  await freezeTime(page);
   await startRide(page, 1);
   await page.clock.runFor(1_000);
   await tapAnimal(page);
@@ -87,11 +92,10 @@ test('the game locks at the exact end and only a grown-up can start again', asyn
 });
 
 test('time that passes in the background counts', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-06-01T10:00:00') });
-  await page.goto('/');
+  await freezeTime(page);
   await startRide(page, 1);
   // Only the wall clock moves on, as on a sleeping phone.
-  await page.clock.setSystemTime(new Date('2026-06-01T10:05:00'));
+  await page.clock.setSystemTime(new Date('2026-06-01T11:05:00'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(screen(page)).toHaveAttribute('data-screen', 'locked');
 });
