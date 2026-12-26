@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://celikgumusdag.github.io/track-and-tone/"><img src="https://img.shields.io/badge/%E2%96%B6_Play_it-2ea44f" alt="Play it" height="28"></a>
+  <a href="https://celikgumusdag.github.io/track-and-tone/"><img src="https://img.shields.io/badge/%E2%96%B6_Play_it-2ea44f" alt="Play it" height="44"></a>
 </p>
 
 <p align="center">
@@ -113,7 +113,8 @@ The version badge at the top of this page should match the one on the parents' t
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.3.10** | CI and Deploy badges under the Play button | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dec1b57...main) |
+| **1.3.11** | Bigger Play button | [compare](https://github.com/celikgumusdag/track-and-tone/compare/05d7944...main) |
+| **1.3.10** | CI and Deploy badges under the Play button | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dec1b57...05d7944) |
 | **1.3.9** | Status badges on top, a Play button, contributing and requirements pages | [compare](https://github.com/celikgumusdag/track-and-tone/compare/6e91a68...dec1b57) |
 | **1.3.8** | Clearer page layout and steadier browser tests. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/98fe75d...6e91a68) |
 | **1.3.7** | New badges on this page. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/a4599e5...98fe75d) |
