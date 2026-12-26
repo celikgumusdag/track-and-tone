@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAMPLE_RATE } from '../../src/audio/dsp/synth';
+import { call, SAMPLE_RATE } from '../../src/audio/dsp/synth';
 import { INSTRUMENTS } from '../../src/audio/instruments';
 import { stepOffset } from '../../src/audio/Sequencer';
 import { Conductor, type Cue, type Player } from '../../src/music/Conductor';
@@ -150,5 +150,19 @@ describe('instruments', () => {
         expect(peak, id).toBeLessThanOrEqual(0.91);
       }
     }
+  });
+});
+
+describe('animal voices', () => {
+  it('are all different, short and clearly audible', () => {
+    const heard = new Set<string>();
+    for (const animal of ALL_ANIMALS) {
+      const sound = call(animal.call);
+      expect(sound.every(Number.isFinite), animal.id).toBe(true);
+      expect(Math.max(...sound.map(Math.abs)), animal.id).toBeGreaterThan(0.8);
+      expect(sound.length / SAMPLE_RATE, animal.id).toBeLessThan(1.7);
+      heard.add(JSON.stringify(animal.call));
+    }
+    expect(heard.size).toBe(ALL_ANIMALS.length);
   });
 });

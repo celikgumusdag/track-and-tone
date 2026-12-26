@@ -53,9 +53,6 @@ export interface Animal {
   call: CallOptions;
 }
 
-const chirps = (from: number, to: number, seconds: number, count: number, gap = 0.05) =>
-  Array.from({ length: count }, () => ({ from, to, seconds, gap }));
-
 const MEADOW: Animal[] = [
   {
     id: 'bear',
@@ -71,11 +68,12 @@ const MEADOW: Animal[] = [
       body: [1.12, 1.04],
     },
     call: {
-      syllables: [{ from: 165, to: 120, seconds: 0.5 }],
-      buzz: 0.9,
-      mouth: 520,
-      flutter: 24,
-      flutterDepth: 0.5,
+      syllables: [{ from: 95, to: 70, via: 135, seconds: 0.75, vowel: ['o', 'u'] }],
+      mouth: 0.7,
+      rough: 0.6,
+      flutter: 22,
+      flutterDepth: 0.35,
+      breath: 0.1,
     },
   },
   {
@@ -95,13 +93,12 @@ const MEADOW: Animal[] = [
     },
     call: {
       syllables: [
-        { from: 190, to: 260, seconds: 0.13, gap: 0.03 },
-        { from: 270, to: 360, seconds: 0.2 },
+        { from: 150, to: 190, seconds: 0.13, gap: 0.05, vowel: ['u', 'o'] },
+        { from: 170, to: 260, seconds: 0.24, vowel: ['u', 'a'] },
       ],
-      buzz: 1,
-      mouth: 900,
-      flutter: 46,
-      flutterDepth: 0.85,
+      flutter: 42,
+      flutterDepth: 0.95,
+      mouth: 1.1,
     },
   },
   {
@@ -118,7 +115,16 @@ const MEADOW: Animal[] = [
       head: [0.94, 0.94],
       extras: ['wings'],
     },
-    call: { syllables: chirps(2300, 3100, 0.08, 4), buzz: 0, mouth: 2600 },
+    call: {
+      syllables: [
+        { kind: 'whistle', from: 2600, to: 3900, seconds: 0.07, gap: 0.03 },
+        { kind: 'whistle', from: 3600, to: 2500, seconds: 0.09, gap: 0.03 },
+        { kind: 'whistle', from: 2900, to: 4200, seconds: 0.07, gap: 0.05 },
+        { kind: 'whistle', from: 3300, to: 3300, seconds: 0.22 },
+      ],
+      flutter: 18,
+      flutterDepth: 0.3,
+    },
   },
   {
     id: 'fox',
@@ -134,11 +140,11 @@ const MEADOW: Animal[] = [
     },
     call: {
       syllables: [
-        { from: 620, to: 880, seconds: 0.11, gap: 0.06 },
-        { from: 700, to: 520, seconds: 0.18 },
+        { from: 520, to: 620, via: 1150, seconds: 0.14, gap: 0.09, vowel: ['i', 'a'] },
+        { from: 560, to: 500, via: 1050, seconds: 0.2, vowel: ['a', 'o'] },
       ],
-      buzz: 0.6,
-      mouth: 1400,
+      mouth: 1.15,
+      breath: 0.25,
     },
   },
   {
@@ -155,11 +161,10 @@ const MEADOW: Animal[] = [
       extras: ['wool'],
     },
     call: {
-      syllables: [{ from: 370, to: 330, seconds: 0.6 }],
-      buzz: 1,
-      mouth: 1050,
-      flutter: 11,
-      flutterDepth: 0.7,
+      syllables: [{ from: 330, to: 290, seconds: 0.8, vowel: ['e', 'a'] }],
+      flutter: 9,
+      flutterDepth: 0.8,
+      vibrato: 0.9,
     },
   },
   {
@@ -175,7 +180,14 @@ const MEADOW: Animal[] = [
       tail: 'puff',
       extras: ['whiskers'],
     },
-    call: { syllables: chirps(1150, 1650, 0.07, 3, 0.07), buzz: 0.15, mouth: 1900 },
+    call: {
+      syllables: [
+        { kind: 'whistle', from: 1500, to: 2100, seconds: 0.05, gap: 0.07 },
+        { kind: 'whistle', from: 1700, to: 2300, seconds: 0.05, gap: 0.07 },
+        { kind: 'air', from: 5200, to: 4200, seconds: 0.05, gap: 0.04 },
+        { kind: 'air', from: 5200, to: 4200, seconds: 0.05 },
+      ],
+    },
   },
   {
     id: 'cat',
@@ -191,12 +203,9 @@ const MEADOW: Animal[] = [
       extras: ['whiskers', 'mask'],
     },
     call: {
-      syllables: [
-        { from: 520, to: 880, seconds: 0.18 },
-        { from: 880, to: 470, seconds: 0.35 },
-      ],
-      buzz: 0.5,
-      mouth: 1500,
+      syllables: [{ from: 520, to: 480, via: 880, seconds: 0.75, vowel: ['i', 'u'] }],
+      mouth: 1.25,
+      vibrato: 0.3,
     },
   },
   {
@@ -213,11 +222,15 @@ const MEADOW: Animal[] = [
       body: [1.14, 1],
     },
     call: {
-      syllables: chirps(260, 190, 0.13, 3, 0.06),
-      buzz: 1,
-      mouth: 850,
-      flutter: 34,
-      flutterDepth: 0.6,
+      syllables: [
+        { from: 150, to: 230, seconds: 0.14, gap: 0.06, vowel: ['o', 'm'] },
+        { from: 170, to: 240, seconds: 0.14, gap: 0.08, vowel: ['o', 'm'] },
+        { from: 900, to: 1600, via: 1900, seconds: 0.28, vowel: ['i', 'e'], level: 0.7 },
+      ],
+      rough: 0.7,
+      breath: 0.35,
+      flutter: 38,
+      flutterDepth: 0.4,
     },
   },
 ];
@@ -237,15 +250,12 @@ const SAVANNA: Animal[] = [
       extras: ['mane', 'whiskers'],
     },
     call: {
-      syllables: [
-        { from: 130, to: 190, seconds: 0.25 },
-        { from: 190, to: 105, seconds: 0.5 },
-      ],
-      buzz: 1,
-      mouth: 640,
-      flutter: 30,
-      flutterDepth: 0.6,
-      breath: 0.2,
+      syllables: [{ from: 110, to: 75, via: 185, seconds: 1.15, vowel: ['a', 'o'] }],
+      mouth: 0.65,
+      rough: 0.9,
+      breath: 0.45,
+      flutter: 28,
+      flutterDepth: 0.55,
     },
   },
   {
@@ -263,14 +273,13 @@ const SAVANNA: Animal[] = [
       extras: ['tusks'],
     },
     call: {
-      syllables: [
-        { from: 300, to: 620, seconds: 0.22 },
-        { from: 640, to: 480, seconds: 0.4 },
-      ],
-      buzz: 1,
-      mouth: 1300,
-      flutter: 38,
-      flutterDepth: 0.35,
+      syllables: [{ from: 320, to: 520, via: 760, seconds: 1, vowel: ['e', 'a'] }],
+      mouth: 1.2,
+      rough: 0.35,
+      breath: 0.15,
+      flutter: 34,
+      flutterDepth: 0.45,
+      vibrato: 0.5,
     },
   },
   {
@@ -289,10 +298,12 @@ const SAVANNA: Animal[] = [
       extras: ['horns', 'patches'],
     },
     call: {
-      syllables: [{ from: 420, to: 300, seconds: 0.35 }],
-      buzz: 0.35,
-      mouth: 700,
-      breath: 0.1,
+      syllables: [
+        { from: 120, to: 135, seconds: 0.35, gap: 0.1, vowel: ['m', 'm'] },
+        { from: 135, to: 95, seconds: 0.55, vowel: ['m', 'u'] },
+      ],
+      mouth: 0.85,
+      vibrato: 0.4,
     },
   },
   {
@@ -310,13 +321,13 @@ const SAVANNA: Animal[] = [
     },
     call: {
       syllables: [
-        { from: 1300, to: 1900, seconds: 0.12, gap: 0.04 },
-        { from: 1900, to: 1100, seconds: 0.22 },
+        { from: 900, to: 1500, via: 1700, seconds: 0.16, gap: 0.05, vowel: ['e', 'i'] },
+        { from: 1300, to: 700, via: 1500, seconds: 0.26, vowel: ['a', 'o'] },
       ],
-      buzz: 0.7,
-      mouth: 2300,
-      flutter: 60,
-      flutterDepth: 0.4,
+      mouth: 1.5,
+      flutter: 65,
+      flutterDepth: 0.45,
+      breath: 0.2,
     },
   },
   {
@@ -333,11 +344,15 @@ const SAVANNA: Animal[] = [
       extras: ['stripes', 'mohawk'],
     },
     call: {
-      syllables: chirps(760, 520, 0.12, 3, 0.03),
-      buzz: 0.7,
-      mouth: 1200,
-      flutter: 26,
-      flutterDepth: 0.4,
+      syllables: [
+        { from: 700, to: 900, seconds: 0.13, gap: 0.03, vowel: ['i', 'e'] },
+        { from: 620, to: 800, seconds: 0.13, gap: 0.03, vowel: ['i', 'e'] },
+        { from: 520, to: 680, seconds: 0.13, gap: 0.03, vowel: ['i', 'e'] },
+        { from: 380, to: 240, seconds: 0.3, vowel: ['o', 'a'] },
+      ],
+      flutter: 24,
+      flutterDepth: 0.3,
+      breath: 0.2,
     },
   },
   {
@@ -353,7 +368,16 @@ const SAVANNA: Animal[] = [
       tail: 'thin',
       extras: ['mask'],
     },
-    call: { syllables: chirps(520, 900, 0.1, 4, 0.03), buzz: 0.4, mouth: 1100 },
+    call: {
+      syllables: [
+        { from: 320, to: 520, seconds: 0.11, gap: 0.07, vowel: ['u', 'u'] },
+        { from: 360, to: 600, seconds: 0.11, gap: 0.07, vowel: ['u', 'u'] },
+        { from: 700, to: 1100, seconds: 0.1, gap: 0.02, vowel: ['a', 'a'] },
+        { from: 760, to: 1200, seconds: 0.1, gap: 0.02, vowel: ['a', 'a'] },
+        { from: 820, to: 1250, seconds: 0.12, vowel: ['a', 'a'] },
+      ],
+      mouth: 1.3,
+    },
   },
   {
     id: 'tiger',
@@ -369,12 +393,15 @@ const SAVANNA: Animal[] = [
       extras: ['stripes', 'mask', 'whiskers'],
     },
     call: {
-      syllables: [{ from: 210, to: 140, seconds: 0.45 }],
-      buzz: 1,
-      mouth: 760,
-      flutter: 36,
-      flutterDepth: 0.5,
-      breath: 0.15,
+      syllables: [
+        { from: 160, to: 90, via: 240, seconds: 0.28, gap: 0.1, vowel: ['a', 'o'] },
+        { kind: 'air', from: 2200, to: 900, seconds: 0.45, level: 0.8 },
+      ],
+      mouth: 0.8,
+      rough: 0.8,
+      breath: 0.4,
+      flutter: 34,
+      flutterDepth: 0.6,
     },
   },
   {
@@ -392,11 +419,15 @@ const SAVANNA: Animal[] = [
       body: [1.22, 1],
     },
     call: {
-      syllables: chirps(140, 100, 0.2, 2, 0.08),
-      buzz: 1,
-      mouth: 480,
-      flutter: 20,
-      flutterDepth: 0.5,
+      syllables: [
+        { from: 105, to: 80, seconds: 0.2, gap: 0.08, vowel: ['o', 'o'] },
+        { from: 115, to: 85, seconds: 0.2, gap: 0.08, vowel: ['o', 'o'] },
+        { from: 125, to: 75, seconds: 0.4, vowel: ['o', 'u'] },
+      ],
+      mouth: 0.6,
+      rough: 1,
+      flutter: 18,
+      flutterDepth: 0.4,
     },
   },
 ];
@@ -418,11 +449,15 @@ const SNOW: Animal[] = [
       extras: ['tusks', 'whiskers', 'flippers'],
     },
     call: {
-      syllables: [{ from: 150, to: 95, seconds: 0.45 }],
-      buzz: 1,
-      mouth: 420,
-      flutter: 17,
-      flutterDepth: 0.7,
+      syllables: [
+        { from: 130, to: 90, seconds: 0.22, gap: 0.06, vowel: ['o', 'u'] },
+        { from: 140, to: 85, seconds: 0.22, gap: 0.06, vowel: ['o', 'u'] },
+        { kind: 'air', from: 700, to: 400, seconds: 0.25, level: 0.5 },
+      ],
+      mouth: 0.55,
+      rough: 0.5,
+      flutter: 14,
+      flutterDepth: 0.8,
     },
   },
   {
@@ -438,7 +473,15 @@ const SNOW: Animal[] = [
       tail: 'fluke',
       extras: ['flippers', 'whiskers'],
     },
-    call: { syllables: chirps(420, 340, 0.13, 3, 0.07), buzz: 0.95, mouth: 950 },
+    call: {
+      syllables: [
+        { from: 420, to: 330, seconds: 0.14, gap: 0.09, vowel: ['a', 'u'] },
+        { from: 440, to: 330, seconds: 0.14, gap: 0.09, vowel: ['a', 'u'] },
+        { from: 470, to: 310, seconds: 0.2, vowel: ['a', 'u'] },
+      ],
+      mouth: 0.9,
+      rough: 0.4,
+    },
   },
   {
     id: 'owl',
@@ -456,12 +499,11 @@ const SNOW: Animal[] = [
     },
     call: {
       syllables: [
-        { from: 430, to: 420, seconds: 0.16, gap: 0.08 },
-        { from: 440, to: 390, seconds: 0.4 },
+        { kind: 'whistle', from: 400, to: 390, seconds: 0.22, gap: 0.14 },
+        { kind: 'whistle', from: 420, to: 330, seconds: 0.55 },
       ],
-      buzz: 0,
-      mouth: 460,
-      breath: 0.04,
+      breath: 0.08,
+      vibrato: 0.25,
     },
   },
   {
@@ -478,12 +520,9 @@ const SNOW: Animal[] = [
       extras: ['mask'],
     },
     call: {
-      syllables: [
-        { from: 330, to: 660, seconds: 0.3 },
-        { from: 660, to: 500, seconds: 0.45 },
-      ],
-      buzz: 0.35,
-      mouth: 800,
+      syllables: [{ from: 340, to: 520, via: 700, seconds: 1.2, vowel: ['u', 'u'] }],
+      vibrato: 0.7,
+      mouth: 1.05,
     },
   },
   {
@@ -499,7 +538,16 @@ const SNOW: Animal[] = [
       tail: 'puff',
       extras: ['antlers'],
     },
-    call: { syllables: [{ from: 260, to: 210, seconds: 0.4 }], buzz: 0.8, mouth: 620 },
+    call: {
+      syllables: [
+        { from: 230, to: 200, seconds: 0.12, gap: 0.04, vowel: ['m', 'e'] },
+        { from: 250, to: 180, seconds: 0.45, vowel: ['e', 'a'] },
+      ],
+      mouth: 0.9,
+      flutter: 48,
+      flutterDepth: 0.6,
+      breath: 0.2,
+    },
   },
   {
     id: 'penguin',
@@ -515,11 +563,15 @@ const SNOW: Animal[] = [
       extras: ['flippers', 'mask'],
     },
     call: {
-      syllables: chirps(560, 760, 0.11, 3, 0.04),
-      buzz: 0.8,
-      mouth: 1500,
-      flutter: 42,
-      flutterDepth: 0.5,
+      syllables: [
+        { from: 500, to: 620, seconds: 0.12, gap: 0.04, vowel: ['e', 'a'] },
+        { from: 520, to: 660, seconds: 0.12, gap: 0.04, vowel: ['e', 'a'] },
+        { from: 480, to: 420, seconds: 0.34, vowel: ['a', 'i'] },
+      ],
+      mouth: 1.35,
+      flutter: 40,
+      flutterDepth: 0.8,
+      rough: 0.3,
     },
   },
   {
@@ -536,11 +588,13 @@ const SNOW: Animal[] = [
       body: [1.16, 1.06],
     },
     call: {
-      syllables: [{ from: 190, to: 130, seconds: 0.55 }],
-      buzz: 0.8,
-      mouth: 480,
-      flutter: 20,
-      flutterDepth: 0.4,
+      syllables: [
+        { from: 150, to: 210, seconds: 0.25, gap: 0.12, vowel: ['m', 'o'] },
+        { from: 170, to: 105, seconds: 0.6, vowel: ['a', 'u'] },
+      ],
+      mouth: 0.75,
+      rough: 0.3,
+      breath: 0.5,
     },
   },
   {
@@ -556,7 +610,15 @@ const SNOW: Animal[] = [
       tail: 'puff',
       extras: ['panda'],
     },
-    call: { syllables: chirps(700, 980, 0.09, 3, 0.06), buzz: 0.3, mouth: 1300 },
+    call: {
+      syllables: [
+        { from: 620, to: 760, via: 900, seconds: 0.1, gap: 0.06, vowel: ['i', 'e'] },
+        { from: 700, to: 820, via: 960, seconds: 0.1, gap: 0.06, vowel: ['i', 'e'] },
+        { from: 560, to: 430, seconds: 0.3, vowel: ['e', 'u'] },
+      ],
+      mouth: 1.4,
+      vibrato: 0.6,
+    },
   },
 ];
 
@@ -577,7 +639,15 @@ const BEACH: Animal[] = [
       body: [1.2, 0.62],
       extras: ['claws'],
     },
-    call: { syllables: chirps(900, 1250, 0.05, 5, 0.04), buzz: 0.9, mouth: 2100 },
+    call: {
+      syllables: [
+        { kind: 'click', from: 2400, to: 2400, seconds: 0.04, gap: 0.05 },
+        { kind: 'click', from: 2600, to: 2600, seconds: 0.04, gap: 0.12 },
+        { kind: 'click', from: 2400, to: 2400, seconds: 0.04, gap: 0.05 },
+        { kind: 'click', from: 3200, to: 3200, seconds: 0.04, gap: 0.05 },
+        { kind: 'click', from: 2800, to: 2800, seconds: 0.05 },
+      ],
+    },
   },
   {
     id: 'turtle',
@@ -593,7 +663,14 @@ const BEACH: Animal[] = [
       head: [0.92, 0.9],
       extras: ['shell'],
     },
-    call: { syllables: [{ from: 240, to: 300, seconds: 0.4 }], buzz: 0.3, mouth: 560 },
+    call: {
+      syllables: [
+        { from: 260, to: 310, seconds: 0.3, gap: 0.1, vowel: ['m', 'u'] },
+        { from: 300, to: 230, seconds: 0.45, vowel: ['u', 'm'] },
+      ],
+      mouth: 0.8,
+      vibrato: 1.2,
+    },
   },
   {
     id: 'flamingo',
@@ -611,7 +688,16 @@ const BEACH: Animal[] = [
       body: [0.95, 0.9],
       extras: ['wings'],
     },
-    call: { syllables: chirps(480, 420, 0.14, 2, 0.05), buzz: 1, mouth: 1150 },
+    call: {
+      syllables: [
+        { from: 360, to: 420, seconds: 0.16, gap: 0.06, vowel: ['o', 'm'] },
+        { from: 350, to: 300, seconds: 0.3, vowel: ['a', 'm'] },
+      ],
+      mouth: 1.1,
+      flutter: 30,
+      flutterDepth: 0.7,
+      rough: 0.25,
+    },
   },
   {
     id: 'dolphin',
@@ -628,11 +714,12 @@ const BEACH: Animal[] = [
     },
     call: {
       syllables: [
-        { from: 1500, to: 3200, seconds: 0.2, gap: 0.04 },
-        { from: 3000, to: 1700, seconds: 0.22 },
+        { kind: 'whistle', from: 1800, to: 4200, seconds: 0.16, gap: 0.03 },
+        { kind: 'click', from: 5200, to: 5200, seconds: 0.02, gap: 0.02 },
+        { kind: 'click', from: 5200, to: 5200, seconds: 0.02, gap: 0.02 },
+        { kind: 'click', from: 5200, to: 5200, seconds: 0.02, gap: 0.04 },
+        { kind: 'whistle', from: 2400, to: 2000, via: 5000, seconds: 0.32 },
       ],
-      buzz: 0,
-      mouth: 2600,
     },
   },
   {
@@ -650,7 +737,14 @@ const BEACH: Animal[] = [
       body: [0.8, 0.55],
       extras: ['arms8'],
     },
-    call: { syllables: chirps(330, 520, 0.1, 4, 0.02), buzz: 0.1, mouth: 700 },
+    call: {
+      syllables: [
+        { kind: 'bubble', from: 260, to: 620, seconds: 0.12, gap: 0.05 },
+        { kind: 'bubble', from: 340, to: 820, seconds: 0.1, gap: 0.04 },
+        { kind: 'bubble', from: 220, to: 540, seconds: 0.13, gap: 0.07 },
+        { kind: 'bubble', from: 420, to: 1000, seconds: 0.16 },
+      ],
+    },
   },
   {
     id: 'pufferfish',
@@ -667,7 +761,14 @@ const BEACH: Animal[] = [
       body: [0.7, 0.4],
       extras: ['spikes', 'flippers'],
     },
-    call: { syllables: [{ from: 620, to: 240, seconds: 0.3 }], buzz: 0.2, mouth: 800, breath: 0.3 },
+    call: {
+      syllables: [
+        { kind: 'air', from: 500, to: 2600, seconds: 0.5, gap: 0.04 },
+        { kind: 'bubble', from: 900, to: 180, seconds: 0.3 },
+      ],
+      flutter: 26,
+      flutterDepth: 0.5,
+    },
   },
   {
     id: 'duck',
@@ -682,7 +783,16 @@ const BEACH: Animal[] = [
       tail: 'feathers',
       extras: ['wings'],
     },
-    call: { syllables: chirps(620, 430, 0.14, 3, 0.05), buzz: 1, mouth: 1700 },
+    call: {
+      syllables: [
+        { from: 330, to: 280, seconds: 0.16, gap: 0.07, vowel: ['e', 'a'] },
+        { from: 330, to: 270, seconds: 0.16, gap: 0.07, vowel: ['e', 'a'] },
+        { from: 310, to: 230, seconds: 0.24, vowel: ['e', 'o'] },
+      ],
+      mouth: 1.4,
+      rough: 0.55,
+      breath: 0.2,
+    },
   },
   {
     id: 'whale',
@@ -700,12 +810,9 @@ const BEACH: Animal[] = [
       extras: ['flippers', 'spout'],
     },
     call: {
-      syllables: [
-        { from: 180, to: 420, seconds: 0.5 },
-        { from: 420, to: 230, seconds: 0.45 },
-      ],
-      buzz: 0.2,
-      mouth: 640,
+      syllables: [{ kind: 'whistle', from: 170, to: 240, via: 520, seconds: 1.3 }],
+      vibrato: 0.5,
+      breath: 0.05,
     },
   },
 ];

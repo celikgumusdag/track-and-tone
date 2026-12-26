@@ -9,7 +9,7 @@
   Tap an animal, it hops aboard and joins the band. No reading needed.
 </p>
 
-<h3 align="center">Version <!-- version -->1.3.2<!-- /version --></h3>
+<h3 align="center">Version <!-- version -->1.3.3<!-- /version --></h3>
 
 <p align="center">
   <a href="https://celikgumusdag.github.io/track-and-tone/"><b>Play it</b></a> ·
@@ -43,6 +43,7 @@
 
 - **32 animals, 24 instruments.** Eight in every world: the bear drums, the frog plays bass, the cat plays the harmonica, the whale plays the tuba.
 - **Four worlds** with their own animals, scenery and song: meadow, savanna, ice and beach. Tap the balloon to travel. Animals on the train come along and play the next song too.
+- **A voice for everyone.** Meows, moos, roars, hoots, clicks and bubbles, all made in code.
 - **All around the planet.** Swipe to circle it. More animals wait at the sides and behind, including visitors from other worlds.
 - **Made for small hands.** Touch areas are large, taps that keep missing bring the nearest animal aboard, and after 3 quiet seconds a flashing circle points at someone to tap.
 - **A gentle zoom.** Pinch to look closer. The view glides back on its own, and the page itself never zooms.
@@ -97,7 +98,8 @@ The number at the top of this page should match the one on the parents' ticket i
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.3.2** | Easier parent questions: single digits only | [compare](https://github.com/celikgumusdag/track-and-tone/compare/b41f030...main) |
+| **1.3.3** | Every animal has its own voice. Bigger, nearer train | [compare](https://github.com/celikgumusdag/track-and-tone/compare/86d8275...main) |
+| **1.3.2** | Easier parent questions: single digits only | [compare](https://github.com/celikgumusdag/track-and-tone/compare/b41f030...86d8275) |
 | **1.3.1** | Every change now raises the last digit of the version | [compare](https://github.com/celikgumusdag/track-and-tone/compare/af03661...b41f030) |
 | **1.3.0** | Version history fix | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f029a6b...af03661) |
 | **1.2.0** | The game now says "Parents". Tests and deployment run separately. Version history here | [compare](https://github.com/celikgumusdag/track-and-tone/compare/94c10dd...d50751f) |

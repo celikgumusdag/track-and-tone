@@ -273,56 +273,126 @@ export function rattle(options: RattleOptions): Samples {
   return finish(out);
 }
 
+/** Mouth shapes: the three resonances that make a vowel. */
+const VOWELS = {
+  a: [800, 1200, 2600],
+  o: [500, 900, 2500],
+  u: [330, 700, 2300],
+  e: [520, 1850, 2600],
+  i: [320, 2350, 3100],
+  m: [260, 1100, 2200],
+} as const;
+
+export type Vowel = keyof typeof VOWELS;
+
 /** One syllable of an animal's call. */
 export interface Syllable {
+  /**
+   * `voice` is a throat and a mouth, `whistle` a clear tone, `air` a puff or
+   * snort, `click` a tap of shell or tongue, `bubble` a drop of water.
+   */
+  kind?: 'voice' | 'whistle' | 'air' | 'click' | 'bubble';
+  /** Pitch in Hz at the start and the end, and in the middle when it arches. */
   from: number;
   to: number;
+  via?: number;
   seconds: number;
   /** Silence after the syllable. */
   gap?: number;
+  /** How the mouth moves, such as `['i', 'u']` for a meow. */
+  vowel?: readonly [Vowel, Vowel];
+  level?: number;
 }
 
 export interface CallOptions {
   syllables: readonly Syllable[];
-  /** 0 is a pure whistle, 1 a reedy buzz. */
-  buzz: number;
-  /** Mouth resonance in Hz. */
-  mouth: number;
-  /** Growl: how fast and how deep the volume flutters. */
+  /** Size of the mouth: below 1 a big animal, above 1 a small one. */
+  mouth?: number;
+  /** Growl or tremble: how fast and how deep the volume flutters. */
   flutter?: number;
   flutterDepth?: number;
+  /** Wobble of the pitch, in semitones. */
+  vibrato?: number;
+  /** A second voice an octave down, for roars and grunts. */
+  rough?: number;
   breath?: number;
+}
+
+/** A resonance whose pitch can move while it sounds. */
+function createResonance(q: number): (input: number, center: number) => number {
+  let x1 = 0;
+  let x2 = 0;
+  let y1 = 0;
+  let y2 = 0;
+  return (x, center) => {
+    const w = (TAU * Math.min(center, SAMPLE_RATE * 0.45)) / SAMPLE_RATE;
+    const alpha = Math.sin(w) / (2 * q);
+    const y = (alpha * (x - x2) + 2 * Math.cos(w) * y1 - (1 - alpha) * y2) / (1 + alpha);
+    x2 = x1;
+    x1 = x;
+    y2 = y1;
+    y1 = y;
+    return y;
+  };
 }
 
 /** A friendly cartoon version of an animal's voice. */
 export function call(options: CallOptions): Samples {
-  const { syllables, buzz, mouth, flutter = 0, flutterDepth = 0, breath = 0 } = options;
+  const { syllables, mouth = 1, flutter = 0, flutterDepth = 0 } = options;
+  const { vibrato = 0, rough = 0, breath = 0 } = options;
   const total = syllables.reduce((sum, item) => sum + item.seconds + (item.gap ?? 0), 0);
   const out = samples(total + 0.05);
   const noise = createNoise(59);
-  const formant = createBandPass(mouth, 1.6);
-  const upper = createBandPass(Math.min(mouth * 2.4, 11_000), 2.2);
   let offset = 0;
-  let phase = 0;
-  for (const { from, to, seconds, gap = 0 } of syllables) {
+  for (const syllable of syllables) {
+    const { kind = 'voice', from, to, via, seconds, gap = 0, level = 1 } = syllable;
+    const [open, close] = syllable.vowel ?? ['a', 'a'];
+    const throat = [createResonance(6), createResonance(9), createResonance(10)];
+    const hiss = createResonance(1.4);
     const length = Math.floor(seconds * SAMPLE_RATE);
+    let phase = 0;
     for (let i = 0; i < length; i++) {
       const progress = i / length;
       const time = i / SAMPLE_RATE;
-      phase += (TAU * from * (to / from) ** progress) / SAMPLE_RATE;
-      let source = Math.sin(phase);
-      if (buzz > 0) {
-        let reed = 0;
-        for (let h = 1; h <= 9; h++) reed += Math.sin(phase * h) / h;
-        source += buzz * reed;
+      let pitch = from * (to / from) ** progress;
+      if (via !== undefined) {
+        pitch =
+          progress < 0.5
+            ? from * (via / from) ** (progress * 2)
+            : via * (to / via) ** (progress * 2 - 1);
       }
-      source += noise() * breath;
+      pitch *= 2 ** ((vibrato * Math.sin(TAU * 7 * time)) / 12);
+      phase += (TAU * pitch) / SAMPLE_RATE;
       const swell = Math.sin(Math.PI * Math.min(1, progress * 1.02)) ** 0.6;
+      let value: number;
+      let envelope = swell;
+      if (kind === 'whistle') {
+        value = Math.sin(phase) + 0.18 * Math.sin(2 * phase) + noise() * breath;
+      } else if (kind === 'air') {
+        value = hiss(noise(), pitch) * 3;
+      } else if (kind === 'click') {
+        value = hiss(noise(), pitch) * 4 + Math.sin(phase) * 0.6;
+        envelope = Math.exp(-progress * 7);
+      } else if (kind === 'bubble') {
+        value = Math.sin(phase);
+        envelope = Math.min(1, progress * 14) * Math.exp(-progress * 4);
+      } else {
+        let source = noise() * breath;
+        for (let h = 1; h <= 24 && h * pitch < SAMPLE_RATE * 0.45; h++) {
+          source += Math.sin(phase * h) / h;
+        }
+        if (rough > 0) source += rough * (Math.sin(phase * 0.5) + Math.sin(phase * 1.5) * 0.5);
+        value = source * 0.12;
+        for (const [n, resonance] of throat.entries()) {
+          const a = VOWELS[open][n] ?? 0;
+          const b = VOWELS[close][n] ?? 0;
+          value += resonance(source, (a + (b - a) * progress) * mouth) * (1.6 - n * 0.5);
+        }
+      }
       const growl = 1 - flutterDepth * (0.5 + 0.5 * Math.sin(TAU * flutter * time));
-      const voiced = source * (1 - 0.6 * buzz) + formant(source) * 2 + upper(source) * buzz;
-      out[offset + i] = voiced * swell * growl;
+      out[offset + i] = value * envelope * growl * level;
     }
     offset += length + Math.floor(gap * SAMPLE_RATE);
   }
-  return finish(out, 0.8);
+  return finish(out, 0.85);
 }

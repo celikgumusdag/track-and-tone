@@ -3,8 +3,10 @@ import { SEAT_COUNT } from '../world/worlds';
 import { orient, spotAt, TRACK_RADIUS, uprightAt } from './ground';
 import { ShapeBuilder, toyMesh } from './shapes';
 
+/** How much larger than modelled the train is drawn. */
+export const TRAIN_SIZE = 1.25;
 /** Radians between two cars. */
-const SPACING = 0.5;
+const SPACING = 0.61;
 const WAGON_COLORS = ['#ffc93c', '#13a08c', '#ff7fa8', '#2d9cdb', '#8b5bd1'] as const;
 const WHEEL_SPIN = 9;
 
@@ -58,7 +60,7 @@ export class Train {
     const wagon = this.wagons[index];
     if (!wagon) throw new Error(`The train has no seat ${index}`);
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(wagon.group.quaternion);
-    return { position: wagon.group.position.clone().addScaledVector(up, 0.42), up };
+    return { position: wagon.group.position.clone().addScaledVector(up, 0.42 * TRAIN_SIZE), up };
   }
 
   /** Top of the chimney, where the steam comes out. */
@@ -108,7 +110,7 @@ export class Train {
     car.group.position.copy(position).addScaledVector(normal, 0.17 + bounce);
     car.group.quaternion.copy(orient(up, forward));
     const squash = Math.sin(car.jolt * Math.PI * 3) * 0.1 * car.jolt + car.pulse * 0.055;
-    car.group.scale.set(1 + squash, 1 - squash, 1 + squash);
+    car.group.scale.set(1 + squash, 1 - squash, 1 + squash).multiplyScalar(TRAIN_SIZE);
     for (const wheel of car.wheels) wheel.rotation.x += seconds * speed * WHEEL_SPIN * 2;
   }
 }

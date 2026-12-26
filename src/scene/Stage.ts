@@ -8,8 +8,8 @@ const FIELD_OF_VIEW = 28;
 const ELEVATION = 0.62;
 const TARGET = new THREE.Vector3(0, 1.15, 0);
 /** Half the width and height of what must stay visible, in scene units. */
-const HALF_WIDTH = 5.05;
-const HALF_HEIGHT = 5.7;
+const HALF_WIDTH = 4.75;
+const HALF_HEIGHT = 5.4;
 /** Shares of the screen hidden from below and from the right. */
 export interface Cover {
   bottom: number;

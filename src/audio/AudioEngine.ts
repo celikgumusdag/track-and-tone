@@ -126,7 +126,7 @@ export class AudioEngine {
 
   playCall(animalId: string, options: CallOptions, pan = 0): void {
     if (!this.graph) return;
-    this.playVoice(this.sampler.animalCall(animalId, options), { gain: 0.5, pan });
+    this.playVoice(this.sampler.animalCall(animalId, options), { gain: 0.7, pan });
   }
 
   playEffect(id: EffectId, options: PlayOptions = {}): void {

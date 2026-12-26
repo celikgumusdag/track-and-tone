@@ -24,7 +24,7 @@ import { Spin } from './Spin';
 
 const CONFETTI = ['#e5412d', '#ffc93c', '#13a08c', '#2d9cdb', '#8b5bd1', '#ff7fa8'] as const;
 const WAITING_SIZE = 1.12;
-const RIDING_SIZE = 0.86;
+const RIDING_SIZE = 1.02;
 const TRAIN_SPEED = 0.26;
 const PARADE_SPEED = 0.5;
 const PARADE_SECONDS = 9;
@@ -322,7 +322,7 @@ export class Game {
     }
     // The engine is bigger than it is important, so animals next to it win.
     targets.push({
-      distance: reach(this.train.enginePosition(), 0.95) + 0.12,
+      distance: reach(this.train.enginePosition(), 1.15) + 0.12,
       run: () => this.whistle(),
     });
 

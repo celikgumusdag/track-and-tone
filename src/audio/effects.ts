@@ -13,7 +13,7 @@ export const EFFECTS = {
       knock: 0.1,
       seconds: 0.55,
     }),
-  hop: () => call({ syllables: [{ from: 280, to: 760, seconds: 0.2 }], buzz: 0.05, mouth: 700 }),
+  hop: () => call({ syllables: [{ kind: 'whistle', from: 280, to: 760, seconds: 0.2 }] }),
   land: () =>
     modal(130, {
       partials: [

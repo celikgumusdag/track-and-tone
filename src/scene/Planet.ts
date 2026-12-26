@@ -12,7 +12,7 @@ import {
 import { buildGroundCover, buildScenery, LANDMARKS, windmillSails } from './scenery';
 import { ShapeBuilder, sceneTime, toyMesh, windyMaterial } from './shapes';
 
-const RAIL_GAP = 0.3;
+const RAIL_GAP = 0.5;
 const SLEEPERS = 44;
 
 /** Top of a waiting pad. On the slope it sticks out far enough to be a whole disc. */
@@ -178,7 +178,7 @@ function buildFixtures(world: World): THREE.BufferGeometry {
   const s = new ShapeBuilder();
   const flat = [Math.PI / 2, 0, 0] as const;
   // Track bed: a flat ring that follows the slope.
-  for (const offset of [-0.42, -0.21, 0, 0.21, 0.42]) {
+  for (const offset of [-0.52, -0.26, 0, 0.26, 0.52]) {
     const radius = TRACK_RADIUS + offset;
     s.ring(world.path, radius, 0.14, { at: [0, heightAt(radius) - 0.07, 0], turn: flat }, 1, 72);
   }
@@ -191,7 +191,7 @@ function buildFixtures(world: World): THREE.BufferGeometry {
     const outward = new THREE.Vector3(position.x, 0, position.z);
     const turn = new THREE.Euler().setFromQuaternion(orient(normal, outward));
     position.addScaledVector(normal, 0.09);
-    s.box('#8a5a3b', [0.18, 0.08, 0.92], {
+    s.box('#8a5a3b', [0.2, 0.08, 1.16], {
       at: [position.x, position.y, position.z],
       turn: [turn.x, turn.y, turn.z],
     });
