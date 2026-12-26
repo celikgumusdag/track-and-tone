@@ -37,6 +37,34 @@ export function drawBody(s: ShapeBuilder, shape: AnimalShape): void {
     }
   }
 
+  if (has('humps')) {
+    // One on each side, so both show from the front.
+    for (const side of SIDES) {
+      s.ball(fur, { at: [side * 0.48, 0.82, -0.22], scale: [0.27, 0.46, 0.29] }).ball('#a86f3c', {
+        at: [side * 0.52, 1.23, -0.22],
+        scale: [0.13, 0.1, 0.14],
+      });
+    }
+  }
+  if (has('plates')) {
+    for (const [y, z] of [
+      [0.9, -0.36],
+      [0.66, -0.5],
+      [0.4, -0.54],
+    ] as const) {
+      s.cone(accent, 0.12, 0.28, { at: [0, y, z], turn: [-1.2, 0, 0] }, 8);
+    }
+  }
+  if (has('panel')) {
+    s.box('#37508c', [0.46, 0.3, 0.08], { at: [0, 0.34, w * 0.92] }, 0.03);
+    for (const [x, color] of [
+      [-0.13, '#ff5d5d'],
+      [0, '#ffd23f'],
+      [0.13, '#4cd96b'],
+    ] as const) {
+      s.ball(color, { at: [x, 0.34, w * 0.92 + 0.05], scale: 0.045 }, 8);
+    }
+  }
   drawFeet(s, shape);
   drawTail(s, shape, w);
 
@@ -87,7 +115,7 @@ function drawFeet(s: ShapeBuilder, { looks, has, bodyWidth }: AnimalShape): void
     }
     return;
   }
-  const isBird = face === 'beak' || face === 'bigBeak' || face === 'curvedBeak';
+  const isBird = face.endsWith('eak');
   for (const side of SIDES) {
     const at = [side * 0.24 * bodyWidth, 0.09, 0.3] as const;
     s.ball(isBird ? accent : fur, { at, scale: [0.17, 0.11, 0.24] }, 12);

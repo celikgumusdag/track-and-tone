@@ -7,7 +7,7 @@ const COUNT = 6;
 interface Style {
   colors: readonly string[];
   /** Butterflies flutter low and fast, birds glide high and slow. */
-  kind: 'butterfly' | 'bird';
+  kind: 'butterfly' | 'bird' | 'fish';
 }
 
 const STYLES: Record<World['scenery'], Style> = {
@@ -15,6 +15,12 @@ const STYLES: Record<World['scenery'], Style> = {
   savanna: { kind: 'bird', colors: ['#e5412d', '#13a08c', '#ff9f2e'] },
   snow: { kind: 'bird', colors: ['#ffffff', '#7fb4f0', '#c4dcf5'] },
   beach: { kind: 'bird', colors: ['#ffffff', '#ffffff', '#ffd23f'] },
+  desert: { kind: 'bird', colors: ['#8a5638', '#c9774a', '#fff0c2'] },
+  jungle: { kind: 'butterfly', colors: ['#2d9cdb', '#ffd23f', '#ff5d7a'] },
+  farm: { kind: 'bird', colors: ['#ffffff', '#ffd23f', '#e5412d'] },
+  space: { kind: 'butterfly', colors: ['#8fd8ff', '#ff9ee0', '#ffe76a'] },
+  ocean: { kind: 'fish', colors: ['#ffd23f', '#ff7f6a', '#9ff0ff'] },
+  dino: { kind: 'bird', colors: ['#8f7ad6', '#4fae63', '#f29b38'] },
 };
 
 /** Butterflies and birds that circle the planet. */
@@ -66,7 +72,12 @@ export class Flyers {
 function buildBody(kind: Style['kind'], color: string): THREE.BufferGeometry {
   const s = new ShapeBuilder();
   if (kind === 'butterfly') s.capsule('#4a3040', 0.05, 0.3, { turn: [Math.PI / 2, 0, 0] });
-  else {
+  else if (kind === 'fish') {
+    s.ball(color, { scale: [0.11, 0.2, 0.3] }, 14)
+      .cone(color, 0.17, 0.24, { at: [0, 0, -0.36], turn: [Math.PI / 2, 0, 0], scale: [0.3, 1, 1] })
+      .ball('#2a2136', { at: [0.1, 0.05, 0.16], scale: 0.035 }, 7)
+      .ball('#2a2136', { at: [-0.1, 0.05, 0.16], scale: 0.035 }, 7);
+  } else {
     s.ball(color, { scale: [0.13, 0.12, 0.28] }, 14)
       .ball(color, { at: [0, 0.06, 0.26], scale: 0.115 }, 12)
       .cone('#ffb02e', 0.05, 0.14, { at: [0, 0.05, 0.42], turn: [Math.PI / 2, 0, 0] }, 8);
@@ -80,6 +91,8 @@ function buildWing(kind: Style['kind'], color: string, side: number): THREE.Buff
     s.ball(color, { at: [side * 0.24, 0, 0.12], scale: [0.24, 0.018, 0.2] }, 14)
       .ball(color, { at: [side * 0.18, 0, -0.16], scale: [0.17, 0.018, 0.15] }, 12)
       .ball('#ffffff', { at: [side * 0.29, 0.012, 0.14], scale: [0.08, 0.016, 0.07] }, 10);
+  } else if (kind === 'fish') {
+    s.ball(color, { at: [side * 0.14, -0.06, 0], scale: [0.1, 0.02, 0.08] }, 10);
   } else {
     s.ball(color, { at: [side * 0.34, 0, 0], scale: [0.34, 0.03, 0.13] }, 14);
   }

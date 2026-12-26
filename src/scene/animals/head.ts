@@ -78,6 +78,29 @@ export function drawHead(s: ShapeBuilder, shape: AnimalShape): void {
     s.ball(accent, { at: [0.34 * w, 0.62 * h, -0.1], scale: [0.12, 0.13, 0.12] }, 9);
   }
 
+  if (has('frill')) {
+    s.ball(fur, { at: [0, y + 0.12, -0.24], scale: [0.82 * w, 0.72 * h, 0.14] });
+    for (let i = 0; i < 7; i++) {
+      const angle = (i / 6) * Math.PI;
+      const at = [Math.cos(angle) * 0.78 * w, y + 0.12 + Math.sin(angle) * 0.7 * h, -0.2] as const;
+      s.ball(accent, { at, scale: 0.09 }, 9);
+    }
+    for (const side of SIDES) {
+      const turn = [0.7, 0, side * -0.3] as const;
+      s.cone('#fffdf2', 0.08, 0.42, { at: [side * 0.24, y + 0.34, rx * 0.86], turn }, 10);
+    }
+    s.cone('#fffdf2', 0.06, 0.2, { at: [0, 0.48 * h, rx + 0.14], turn: [1, 0, 0] }, 9);
+  }
+  if (has('plates')) {
+    for (const [up, z] of [
+      [0.98, 0.1],
+      [0.96, -0.18],
+      [0.8, -0.4],
+    ] as const) {
+      s.cone(accent, 0.1, 0.24, { at: [0, up * h + 0.06, z], turn: [z, 0, 0] }, 8);
+    }
+  }
+
   drawFace(s, shape);
   drawEars(s, shape, rx);
   drawTop(s, shape);
@@ -289,6 +312,18 @@ function drawFace(s: ShapeBuilder, shape: AnimalShape): void {
         0.12,
       ).ball(accent, { at: [0, 0.16, front + 0.29], scale: [0.115, 0.13, 0.1] }, 10);
       cheeks(0.34, 0.36);
+      break;
+    case 'toucanBeak':
+      s.hose(
+        '#ffb02e',
+        [
+          [0, 0.34, front * 0.7],
+          [0, 0.38, front + 0.24],
+          [0, 0.24, front + 0.46],
+        ],
+        0.14,
+      ).ball(accent, { at: [0, 0.23, front + 0.47], scale: 0.13 }, 10);
+      cheeks(0.34, 0.38);
       break;
     case 'curvedBeak':
       s.ball(accent, { at: [0, 0.36, front * 0.94], scale: [0.14, 0.17, 0.17] }).cone(

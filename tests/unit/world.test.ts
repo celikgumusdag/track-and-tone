@@ -2,14 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { bump, showVersion } from '../../scripts/bump-version.mjs';
 import { INSTRUMENTS } from '../../src/audio/instruments';
 import { Seats } from '../../src/game/Seats';
+import { SONGS } from '../../src/music/songs';
 import { WAITING_SPOTS } from '../../src/scene/ground';
 import { ALL_ANIMALS, ROSTERS } from '../../src/world/animals';
 import { nextSkin, PLAIN } from '../../src/world/skins';
+import { WORLDS } from '../../src/world/worlds';
 
 describe('animals', () => {
   it('are all different', () => {
-    expect(ALL_ANIMALS).toHaveLength(32);
-    expect(new Set(ALL_ANIMALS.map((animal) => animal.id)).size).toBe(32);
+    expect(ALL_ANIMALS).toHaveLength(44);
+    expect(new Set(ALL_ANIMALS.map((animal) => animal.id)).size).toBe(44);
+  });
+
+  it('live in ten worlds, each with its own music', () => {
+    expect(WORLDS).toHaveLength(10);
+    expect(WORLDS.map((world) => world.id).sort()).toEqual(Object.keys(SONGS).sort());
+    expect(Object.keys(ROSTERS).sort()).toEqual(Object.keys(SONGS).sort());
   });
 
   it.each(Object.entries(ROSTERS))(

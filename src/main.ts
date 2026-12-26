@@ -30,5 +30,10 @@ for (const type of ['pointerup', 'pointercancel'] as const) {
   canvas.addEventListener(type, (event) => game.pointerUp(event.pointerId));
 }
 
+// The ticket shows once the planet has been drawn behind it.
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => document.body.removeAttribute('data-loading'));
+});
+
 // Read-only, so the browser tests can find the animals on the screen.
 Object.defineProperty(window, 'trackAndTone', { value: { inspect: () => game.inspect() } });

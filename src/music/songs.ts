@@ -105,6 +105,155 @@ const beach: Song = {
   ],
 };
 
-export const SONGS = { meadow, savanna, snow, beach } as const;
+/** A swaying caravan. */
+const desert: Song = {
+  id: 'desert',
+  bpm: 88,
+  stepsPerBar: 16,
+  root: 62,
+  swing: 0,
+  progression: [3, 4, 3, 6],
+  drums: [
+    { low: 'x.....x.x.......', mid: '....o..x....o.x.', high: 'x..ox...x..ox...' },
+    { low: 'x..x....x.x.....', mid: '......x.....x..o', high: 'x.x.ooo.x.x.ooo.' },
+  ],
+  drumFill: { low: 'x..x..x.x.......', mid: '....x.x...x.xxxx', high: 'x.o.x.o.........' },
+  bass: ['1 - - . 1 . 3 .', '1 . . 1 - - 3 4', '1 - 3 - 1 - 0 -'].map(parseLine),
+  chords: ['1 . . . 1 . . .', '. . 1 . . 1 . .', '1 . 1 . . . 1 -'].map(parseLine),
+  sparkle: ['1 - 2 - 3 - 2 -', '1 2 3 . 2 1 . .', '3 . 4 3 2 . 1 .'].map(parseLine),
+  melodies: [
+    melody('3 4 3 - 5 4 3 - | 2 3 4 3 3 - - .', '6 - 5 4 3 4 5 - | 4 3 2 4 3 - - .'),
+    melody('7 - 8 7 5 - 4 5 | 3 - - 4 3 - . .', '5 6 7 - 8 7 6 5 | 4 - 5 4 3 - - .'),
+    melody('3 . 6 . 5 4 3 4 | 5 - 4 3 2 - 3 -', '8 - - 7 6 - 5 - | 4 5 4 3 3 - - .'),
+  ],
+};
+
+/** Drums under the leaves. */
+const jungle: Song = {
+  id: 'jungle',
+  bpm: 116,
+  stepsPerBar: 16,
+  root: 57,
+  swing: 0.06,
+  progression: [1, 5, 4, 5],
+  drums: [
+    { low: 'x..x..x.x..x..x.', mid: '..x...x...x...xx', high: 'xx.xxx.xxx.xxx.x' },
+    { low: 'x...x..xx...x...', mid: '...x..x....x..x.', high: 'o.x.o.xxo.x.o.xx' },
+  ],
+  drumFill: { low: 'x.x.x.x.x.x.x.x.', mid: '...x...x.x.xxxxx', high: 'x...x...x.......' },
+  bass: ['1 . 1 . 3 . 4 3', '1 . . 4 . . 3 .', '1 3 . 1 . 4 . 3'].map(parseLine),
+  chords: ['. 1 . . 1 . 1 .', '1 . . 1 . . . 1', '. . 1 . 1 . 1 .'].map(parseLine),
+  sparkle: ['1 3 1 4 1 3 1 4', '4 3 2 . 4 3 2 .', '1 . 3 4 . 3 . 1'].map(parseLine),
+  melodies: [
+    melody('1 . 1 3 5 . 3 . | 6 . 5 3 5 - . .', '5 . 5 6 8 . 6 . | 5 3 2 3 1 - . .'),
+    melody('8 8 . 5 8 8 . 5 | 9 9 . 6 8 - . .', '6 6 . 4 6 6 . 4 | 5 5 . 3 5 - . .'),
+    melody('3 5 6 . 3 5 6 . | 8 6 5 3 5 - . .', '2 4 5 . 2 4 5 . | 6 5 4 2 1 - . .'),
+  ],
+};
+
+/** A barn dance. */
+const farm: Song = {
+  id: 'farm',
+  bpm: 120,
+  stepsPerBar: 16,
+  root: 55,
+  swing: 0.2,
+  progression: [1, 4, 1, 5],
+  drums: [
+    { low: 'x.......x.......', mid: '....x.......x...', high: 'x.x.x.x.x.x.x.x.' },
+    { low: 'x.......x.....x.', mid: '....x..o....x..o', high: 'x.oox.oox.oox.oo' },
+  ],
+  drumFill: { low: 'x...x...x...x...', mid: '..x...x...x.xxxx', high: 'x.x.x.x.........' },
+  bass: ['1 . 0 . 1 . 0 .', '1 . 3 . 0 . 3 .', '1 . 2 . 3 . 0 .'].map(parseLine),
+  chords: ['. 1 . 1 . 1 . 1', '. . 1 . . . 1 .', '. 1 . 1,1 . 1 . 1'].map(parseLine),
+  sparkle: ['1 2 3 2 1 2 3 2', '4 3 2 3 4 3 2 3', '1 . 2 . 3 . 4 .'].map(parseLine),
+  melodies: [
+    melody('1 3 5 5 6 5 3 1 | 2 2 4 4 5 - . .', '5 5 6 6 8 6 5 3 | 2 3 2 1 1 - . .'),
+    melody('8 - 8 6 5 - 3 - | 4 4 5 6 5 - . .', '6 - 6 4 3 - 5 - | 2 3 4 2 1 - . .'),
+    melody('3,4 5 . 5 3,4 5 . 5 | 6 5 4 3 2 - . .', '2,3 4 . 4 2,3 4 . 4 | 5 4 3 2 1 - . .'),
+  ],
+};
+
+/** Floating between the stars. */
+const space: Song = {
+  id: 'space',
+  bpm: 80,
+  stepsPerBar: 16,
+  root: 64,
+  swing: 0,
+  progression: [1, 3, 6, 4],
+  drums: [
+    { low: 'x...............', mid: '........o.......', high: '..o...o...o...o.' },
+    { low: 'x.........x.....', mid: '....o.......o...', high: 'o...o...o...o...' },
+  ],
+  drumFill: { low: 'x.......x.......', mid: '....o...o.o.oooo', high: 'o.o.o.o.........' },
+  bass: ['1 - - - - - - -', '1 - - - 3 - - -', '1 - - - 0 - - -'].map(parseLine),
+  chords: ['1 - - - - - - .', '. . 1 - - - - .', '1 - - . 1 - - .'].map(parseLine),
+  sparkle: ['1 . 2 . 3 . 4 .', '4 . 3 . 2 . 1 .', '1 3 4 3 1 3 4 3'].map(parseLine),
+  melodies: [
+    melody('5 - - 8 - - 9 - | 10 - - - 8 - - .', '9 - - 7 - - 6 - | 5 - - - - - - .'),
+    melody('1 - 5 - 8 - 12 - | 10 - - - 9 - - .', '11 - 9 - 8 - 6 - | 5 - - - - - . .'),
+    melody('8 9 8 - 5 - - . | 10 11 10 - 7 - - .', '9 8 6 - 4 - - . | 5 - - - 8 - - .'),
+  ],
+};
+
+/** Slow waves under water. */
+const ocean: Song = {
+  id: 'ocean',
+  bpm: 92,
+  stepsPerBar: 12,
+  root: 65,
+  swing: 0,
+  progression: [1, 6, 2, 5],
+  drums: [
+    { low: 'x.....x.....', mid: '....o.....o.', high: '..o.o...o.o.' },
+    { low: 'x.........x.', mid: '......o.....', high: 'o.o.o.o.o.o.' },
+  ],
+  drumFill: { low: 'x.....x.....', mid: '..o...o.oooo', high: 'o...o.......' },
+  bass: ['1 - - 3 - -', '1 - 3 - 4 -', '1 - - - 0 -'].map(parseLine),
+  chords: ['. . 1 - . .', '1 - - 1 - -', '. 1 . . 1 .'].map(parseLine),
+  sparkle: ['1 2 3 4 3 2', '1 3 4 3 4 3', '4 - 3 - 2 -'].map(parseLine),
+  melodies: [
+    melody('3 - 5 8 - - | 6 - 5 3 - -', '4 - 6 9 - - | 7 - 6 5 - -'),
+    melody('8 7 8 5 - - | 9 8 9 6 - -', '7 6 7 4 - - | 5 - - 8 - -'),
+    melody('1 3 5 8 5 3 | 2 4 6 9 - -', '5 7 9 7 5 4 | 3 - 5 - 1 -'),
+  ],
+};
+
+/** Big friendly stomps. */
+const dino: Song = {
+  id: 'dino',
+  bpm: 96,
+  stepsPerBar: 16,
+  root: 53,
+  swing: 0.1,
+  progression: [1, 7, 4, 1],
+  drums: [
+    { low: 'x...x...x...x...', mid: '......x.......x.', high: '..x...x...x...x.' },
+    { low: 'x.x.....x.x.....', mid: '....x.......x.x.', high: 'x...x...x...x...' },
+  ],
+  drumFill: { low: 'x.x.x.x.x.x.x.x.', mid: '....x.x...x.xxxx', high: 'x...x...........' },
+  bass: ['1 . 1 . 1 . 3 .', '1 - . 1 - . 3 4', '1 . 0 . 1 . 3 .'].map(parseLine),
+  chords: ['1 . . . 1 . . .', '. . 1 . . . 1 .', '1 . 1 . . . . .'].map(parseLine),
+  sparkle: ['1 . 3 . 4 . 3 .', '1 2 3 . . . 4 .', '4 3 1 . 4 3 1 .'].map(parseLine),
+  melodies: [
+    melody('1 - 1 - 3 - 5 - | 4 - 3 - 1 - . .', '5 - 5 - 6 - 8 - | 7 - 5 - 4 - . .'),
+    melody('8 . 5 . 8 . 5 . | 9 - 7 - 5 - . .', '6 . 4 . 6 . 4 . | 5 - 3 - 1 - . .'),
+    melody('3 3 . 1 3 3 . 5 | 6 - 5 4 3 - . .', '2 2 . 0 2 2 . 4 | 5 - 4 2 1 - . .'),
+  ],
+};
+
+export const SONGS = {
+  meadow,
+  savanna,
+  snow,
+  beach,
+  desert,
+  jungle,
+  farm,
+  space,
+  ocean,
+  dino,
+} as const;
 
 export type SongId = keyof typeof SONGS;

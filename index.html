@@ -15,9 +15,11 @@
     <meta name="color-scheme" content="light" />
 
     <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./icons/favicon-48.png" type="image/png" sizes="48x48" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" href="./icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Track & Tone" />
@@ -49,7 +51,8 @@
     />
     <meta name="twitter:image" content="%SITE_URL%og.jpg" />
   </head>
-  <body data-screen="gate">
+  <body data-screen="gate" data-loading>
+    <div id="loading" class="loading" role="status" aria-label="Loading"><i></i><i></i><i></i></div>
     <canvas id="game" aria-label="A toy train on a tiny planet. Tap the animals to hear them play."></canvas>
 
     <button id="grownups" class="corner" type="button" aria-label="Parents: press and hold">

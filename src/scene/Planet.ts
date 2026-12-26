@@ -69,8 +69,8 @@ export class Planet {
     this.scenery.geometry = buildScenery(world);
     this.building.geometry = new ShapeBuilder().group({}, LANDMARKS[world.scenery]).build();
     this.cover.geometry = buildGroundCover(world);
-    this.paint.sea.value = world.scenery === 'beach' ? 1 : 0;
-    this.paint.frost.value = world.scenery === 'snow' ? 1 : 0;
+    this.paint.sea.value = world.scenery === 'beach' || world.scenery === 'ocean' ? 1 : 0;
+    this.paint.frost.value = world.scenery === 'snow' || world.scenery === 'space' ? 1 : 0;
     this.sails.visible = world.scenery === 'meadow';
   }
 

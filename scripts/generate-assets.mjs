@@ -39,12 +39,35 @@ for (const [file, svg, size] of [
   // iPhones round the corners themselves.
   ['apple-touch-icon', logo, 180],
   ['favicon-48', rounded, 48],
+  ['favicon-32', rounded, 32],
+  ['favicon-16', rounded, 16],
 ]) {
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(`<style>body{margin:0}svg{display:block;width:${size}px}</style>${svg}`);
   await page.screenshot({ path: `public/icons/${file}.png`, omitBackground: true });
 }
 await page.close();
+
+/** An .ico file is a short table of contents followed by ordinary PNG files. */
+function ico(sizes) {
+  const images = sizes.map((size) => readFileSync(`public/icons/favicon-${size}.png`));
+  const head = Buffer.alloc(6 + 16 * sizes.length);
+  head.writeUInt16LE(1, 2);
+  head.writeUInt16LE(sizes.length, 4);
+  let offset = head.length;
+  for (const [i, size] of sizes.entries()) {
+    const at = 6 + 16 * i;
+    head.writeUInt8(size, at);
+    head.writeUInt8(size, at + 1);
+    head.writeUInt16LE(1, at + 4);
+    head.writeUInt16LE(32, at + 6);
+    head.writeUInt32LE(images[i].length, at + 8);
+    head.writeUInt32LE(offset, at + 12);
+    offset += images[i].length;
+  }
+  return Buffer.concat([head, ...images]);
+}
+writeFileSync('public/favicon.ico', ico([16, 32, 48]));
 
 const server = await preview({ preview: { port: 4179, strictPort: true } });
 
@@ -55,6 +78,8 @@ async function open(width, height, scale) {
     deviceScaleFactor: scale,
     hasTouch: true,
   });
+  // Software rendering draws this many animals slowly.
+  game.setDefaultTimeout(150_000);
   await game.addInitScript(() => {
     // The same animals, clothes and world on every run.
     let state = 20;
@@ -148,6 +173,14 @@ await share.addStyleTag({
     .brand h1 { font-size: 86px !important; line-height: .98 !important; -webkit-text-stroke-width: 16px !important; width: 3.2em }
   `,
 });
+await share.evaluate((svg) => {
+  const badge = document.createElement('div');
+  badge.innerHTML = svg;
+  badge.style.cssText =
+    'position:fixed;left:56px;top:48px;width:150px;filter:drop-shadow(0 8px 18px #17324d55)';
+  badge.firstElementChild.style.cssText = 'display:block;width:150px;height:150px';
+  document.body.append(badge);
+}, rounded);
 await share.waitForTimeout(400);
 await photo(share, 'public/og.jpg');
 

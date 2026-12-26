@@ -867,7 +867,8 @@ export class Game {
     if (this.nextWeather > 0) return;
     const { scenery } = this.world;
     const snowing = scenery === 'snow';
-    this.nextWeather = snowing ? 0.07 : 0.35;
+    const bubbling = scenery === 'ocean';
+    this.nextWeather = snowing ? 0.07 : bubbling ? 0.16 : 0.35;
     const night = this.sky.night > 0.5;
     const at = new THREE.Vector3(
       (Math.random() - 0.5) * 12,
@@ -875,12 +876,12 @@ export class Game {
       (Math.random() - 0.4) * 9,
     );
     this.particles.burst({
-      kind: 'dot',
+      kind: bubbling ? 'ring' : 'dot',
       at,
-      color: snowing ? '#ffffff' : night ? '#ffe76a' : '#fff7d6',
+      color: snowing || bubbling ? '#ffffff' : night ? '#ffe76a' : '#fff7d6',
       speed: 0.35,
-      drift: new THREE.Vector3(0.2, snowing ? -2.6 : 0.15, 0),
-      size: snowing ? 0.17 : 0.13,
+      drift: new THREE.Vector3(0.2, snowing ? -2.6 : bubbling ? 1.1 : 0.15, 0),
+      size: snowing ? 0.17 : bubbling ? 0.3 : 0.13,
       life: snowing ? 3.4 : 2.6,
     });
   }

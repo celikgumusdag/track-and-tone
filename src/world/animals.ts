@@ -4,13 +4,26 @@ import type { Role } from '../music/types';
 
 export type Ears = 'round' | 'long' | 'pointed' | 'floppy' | 'elephant' | 'side' | 'tufts' | 'none';
 export type Face =
-  'muzzle' | 'beak' | 'bigBeak' | 'curvedBeak' | 'wide' | 'trunk' | 'long' | 'dot' | 'snout';
+  | 'muzzle'
+  | 'beak'
+  | 'bigBeak'
+  | 'curvedBeak'
+  | 'wide'
+  | 'trunk'
+  | 'long'
+  | 'dot'
+  | 'snout'
+  | 'toucanBeak';
 export type Extra =
   | 'antlers'
   | 'arms8'
   | 'claws'
   | 'crest'
   | 'flippers'
+  | 'frill'
+  | 'humps'
+  | 'panel'
+  | 'plates'
   | 'horns'
   | 'mane'
   | 'mask'
@@ -817,11 +830,331 @@ const BEACH: Animal[] = [
   },
 ];
 
+/** Animals who only live in the newer worlds. */
+const TRAVELERS: Animal[] = [
+  {
+    id: 'camel',
+    role: 'bass',
+    instrument: 'tuba',
+    looks: {
+      fur: '#d9a35f',
+      belly: '#f4d9a8',
+      accent: '#a86f3c',
+      ears: 'side',
+      face: 'long',
+      tail: 'thin',
+      neck: 0.34,
+      head: [0.9, 0.88],
+      extras: ['humps'],
+    },
+    call: {
+      syllables: [
+        { from: 180, to: 110, via: 230, seconds: 0.45, gap: 0.1, vowel: ['a', 'o'] },
+        { from: 150, to: 95, seconds: 0.6, vowel: ['o', 'u'] },
+      ],
+      rough: 0.8,
+      flutter: 16,
+      flutterDepth: 0.6,
+      mouth: 0.8,
+    },
+  },
+  {
+    id: 'meerkat',
+    role: 'sparkle',
+    instrument: 'kalimba',
+    looks: {
+      fur: '#c9975f',
+      belly: '#f7e2bd',
+      accent: '#5a3d2b',
+      ears: 'round',
+      face: 'dot',
+      tail: 'thin',
+      head: [0.86, 0.9],
+      body: [0.82, 1.12],
+      extras: ['mask', 'whiskers'],
+    },
+    call: {
+      syllables: [
+        { from: 900, to: 1400, seconds: 0.08, gap: 0.04, vowel: ['i', 'e'] },
+        { from: 950, to: 1500, seconds: 0.08, gap: 0.04, vowel: ['i', 'e'] },
+        { from: 1300, to: 800, seconds: 0.2, vowel: ['e', 'i'] },
+      ],
+      mouth: 1.5,
+    },
+  },
+  {
+    id: 'gorilla',
+    role: 'drums',
+    instrument: 'toyKit',
+    looks: {
+      fur: '#4b4658',
+      belly: '#9d93ab',
+      accent: '#b8aec4',
+      ears: 'side',
+      face: 'muzzle',
+      tail: 'none',
+      head: [1.14, 1.02],
+      body: [1.24, 1.02],
+    },
+    call: {
+      syllables: [
+        { from: 130, to: 110, seconds: 0.11, gap: 0.05, vowel: ['u', 'o'] },
+        { from: 140, to: 115, seconds: 0.11, gap: 0.05, vowel: ['u', 'o'] },
+        { from: 190, to: 90, seconds: 0.5, vowel: ['a', 'u'] },
+      ],
+      mouth: 0.6,
+      rough: 0.8,
+      breath: 0.2,
+    },
+  },
+  {
+    id: 'toucan',
+    role: 'lead',
+    instrument: 'flute',
+    looks: {
+      fur: '#2b2b3d',
+      belly: '#fff3c4',
+      accent: '#e8433f',
+      ears: 'none',
+      face: 'toucanBeak',
+      tail: 'feathers',
+      extras: ['wings', 'mask'],
+    },
+    call: {
+      syllables: [
+        { from: 620, to: 560, seconds: 0.1, gap: 0.12, vowel: ['o', 'a'] },
+        { from: 640, to: 560, seconds: 0.1, gap: 0.12, vowel: ['o', 'a'] },
+        { from: 660, to: 540, seconds: 0.14, vowel: ['o', 'a'] },
+      ],
+      mouth: 1.2,
+      rough: 0.6,
+      flutter: 55,
+      flutterDepth: 0.8,
+    },
+  },
+  {
+    id: 'cow',
+    role: 'bass',
+    instrument: 'euphonium',
+    looks: {
+      fur: '#fbfaf6',
+      belly: '#ffffff',
+      accent: '#4a3a44',
+      ears: 'side',
+      face: 'snout',
+      tail: 'thin',
+      body: [1.18, 1.02],
+      head: [1.06, 0.96],
+      extras: ['patches', 'horns'],
+    },
+    call: {
+      syllables: [{ from: 140, to: 120, via: 190, seconds: 1.3, vowel: ['m', 'u'] }],
+      mouth: 0.75,
+      rough: 0.35,
+      vibrato: 0.25,
+      breath: 0.1,
+    },
+  },
+  {
+    id: 'horse',
+    role: 'chords',
+    instrument: 'guitar',
+    looks: {
+      fur: '#b96f3f',
+      belly: '#eec79a',
+      accent: '#5a3524',
+      ears: 'pointed',
+      face: 'long',
+      tail: 'bushy',
+      neck: 0.22,
+      extras: ['mohawk'],
+    },
+    call: {
+      syllables: [
+        { from: 900, to: 520, via: 1150, seconds: 0.85, vowel: ['i', 'e'] },
+        { from: 300, to: 200, seconds: 0.2, vowel: ['o', 'u'] },
+      ],
+      mouth: 1,
+      flutter: 13,
+      flutterDepth: 0.75,
+      vibrato: 1.6,
+      breath: 0.25,
+    },
+  },
+  {
+    id: 'alien',
+    role: 'lead',
+    instrument: 'seaWhistle',
+    looks: {
+      fur: '#7ee06b',
+      belly: '#d8ffc4',
+      accent: '#ff7fd0',
+      ears: 'none',
+      face: 'wide',
+      tail: 'none',
+      eyes: 'top',
+      head: [1.24, 1.06],
+      body: [0.82, 0.86],
+      extras: ['horns'],
+    },
+    call: {
+      syllables: [
+        { kind: 'whistle', from: 500, to: 1600, seconds: 0.14, gap: 0.03 },
+        { kind: 'whistle', from: 1900, to: 700, seconds: 0.14, gap: 0.03 },
+        { kind: 'whistle', from: 900, to: 2400, seconds: 0.3 },
+      ],
+      vibrato: 3,
+    },
+  },
+  {
+    id: 'robot',
+    role: 'drums',
+    instrument: 'timpani',
+    looks: {
+      fur: '#aab6c8',
+      belly: '#dfe7f2',
+      accent: '#ff5d5d',
+      ears: 'round',
+      face: 'wide',
+      tail: 'none',
+      head: [1.08, 0.92],
+      extras: ['horns', 'panel'],
+    },
+    call: {
+      syllables: [
+        { from: 440, to: 440, seconds: 0.12, gap: 0.05, vowel: ['i', 'i'] },
+        { from: 330, to: 330, seconds: 0.12, gap: 0.05, vowel: ['e', 'e'] },
+        { from: 660, to: 660, seconds: 0.2, vowel: ['o', 'o'] },
+      ],
+      flutter: 70,
+      flutterDepth: 0.9,
+      rough: 0.5,
+    },
+  },
+  {
+    id: 'shark',
+    role: 'bass',
+    instrument: 'doubleBass',
+    looks: {
+      fur: '#7d93ad',
+      belly: '#f2f6fb',
+      accent: '#5f7590',
+      ears: 'none',
+      face: 'wide',
+      tail: 'fluke',
+      head: [1.12, 0.9],
+      body: [1.08, 0.96],
+      extras: ['fin', 'flippers', 'tusks'],
+    },
+    call: {
+      syllables: [
+        { kind: 'bubble', from: 110, to: 220, seconds: 0.18, gap: 0.06 },
+        { from: 100, to: 70, seconds: 0.55, vowel: ['a', 'm'] },
+      ],
+      mouth: 0.7,
+      rough: 0.7,
+    },
+  },
+  {
+    id: 'clownfish',
+    role: 'lead',
+    instrument: 'flute',
+    looks: {
+      fur: '#ff8a1f',
+      belly: '#ffb45c',
+      accent: '#ffffff',
+      ears: 'none',
+      face: 'dot',
+      tail: 'fluke',
+      head: [1.12, 1.04],
+      body: [0.78, 0.6],
+      extras: ['stripes', 'fin', 'flippers'],
+    },
+    call: {
+      syllables: [
+        { kind: 'bubble', from: 700, to: 1500, seconds: 0.08, gap: 0.03 },
+        { kind: 'bubble', from: 900, to: 1900, seconds: 0.08, gap: 0.03 },
+        { from: 700, to: 900, seconds: 0.22, vowel: ['o', 'i'] },
+      ],
+      mouth: 1.6,
+    },
+  },
+  {
+    id: 'trex',
+    role: 'drums',
+    instrument: 'timpani',
+    looks: {
+      fur: '#4fae63',
+      belly: '#e9f0a8',
+      accent: '#f29b38',
+      ears: 'none',
+      face: 'wide',
+      tail: 'thin',
+      head: [1.22, 1.02],
+      extras: ['plates', 'tusks'],
+    },
+    call: {
+      syllables: [{ from: 95, to: 60, via: 160, seconds: 1.1, vowel: ['e', 'o'] }],
+      mouth: 0.6,
+      rough: 1,
+      breath: 0.7,
+      flutter: 34,
+      flutterDepth: 0.7,
+    },
+  },
+  {
+    id: 'triceratops',
+    role: 'bass',
+    instrument: 'tuba',
+    looks: {
+      fur: '#8f7ad6',
+      belly: '#d8ccf7',
+      accent: '#ffd75e',
+      ears: 'none',
+      face: 'snout',
+      tail: 'thin',
+      body: [1.18, 1],
+      extras: ['frill'],
+    },
+    call: {
+      syllables: [
+        { kind: 'air', from: 500, to: 250, seconds: 0.2, gap: 0.05, level: 0.6 },
+        { from: 160, to: 260, via: 290, seconds: 0.75, vowel: ['o', 'a'] },
+      ],
+      mouth: 0.8,
+      rough: 0.6,
+      vibrato: 0.6,
+    },
+  },
+];
+
+/** Everyone, once each. */
+export const ALL_ANIMALS: readonly Animal[] = [
+  ...MEADOW,
+  ...SAVANNA,
+  ...SNOW,
+  ...BEACH,
+  ...TRAVELERS,
+];
+
+/** The newer worlds mix their own animals with friends from elsewhere. */
+function band(ids: string): Animal[] {
+  return ids.split(' ').map((id) => {
+    const animal = ALL_ANIMALS.find((item) => item.id === id);
+    if (!animal) throw new Error(`No animal is called ${id}`);
+    return animal;
+  });
+}
+
 export const ROSTERS = {
   meadow: MEADOW,
   savanna: SAVANNA,
   snow: SNOW,
   beach: BEACH,
+  desert: band('camel lion fox zebra parrot meerkat owl rabbit'),
+  jungle: band('gorilla toucan monkey frog parrot elephant zebra tiger'),
+  farm: band('cow horse pig sheep duck rabbit bear robin'),
+  space: band('robot alien penguin octopus whale owl cat monkey'),
+  ocean: band('shark clownfish crab octopus dolphin pufferfish turtle whale'),
+  dino: band('trex triceratops reindeer parrot frog rabbit fox monkey'),
 } as const;
-
-export const ALL_ANIMALS: readonly Animal[] = Object.values(ROSTERS).flat();

@@ -85,6 +85,7 @@ const fragmentShader = `
   uniform float aspect;
   uniform float time;
   uniform float aurora;
+  uniform float space;
   uniform float drift;
   varying vec2 vUv;
 
@@ -133,7 +134,7 @@ const fragmentShader = `
 
     vec2 far = p + vec2(drift, 0.0);
     vec3 starry = vec3(1.0, 0.95, 0.8) * (stars(far * 14.0) + 0.7 * stars(far * 23.0 + 5.0));
-    color += starry * night;
+    color += starry * max(night, space);
     color += vec3(1.0, 0.97, 0.86) * (shootingStar(p, 0.0) + shootingStar(p, 0.43)) * smoothstep(0.3, 0.8, night);
 
     float curtain = 0.74 + 0.05 * sin(p.x * 5.0 + time * 0.35) + 0.03 * sin(p.x * 11.0 - time * 0.5);
@@ -164,6 +165,7 @@ export class Sky {
     aspect: { value: 1 },
     time: { value: 0 },
     aurora: { value: 0 },
+    space: { value: 0 },
     drift: { value: 0 },
   };
   private readonly sunLight = new THREE.DirectionalLight();
@@ -205,6 +207,7 @@ export class Sky {
 
   setWorld(world: World): void {
     this.midday = world.sky;
+    this.uniforms.space.value = world.stars ?? 0;
     this.uniforms.aurora.value = world.scenery === 'snow' ? 1 : 0;
     this.setProgress(this.progress);
   }

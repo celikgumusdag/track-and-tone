@@ -9,7 +9,7 @@
   Tap an animal, it hops aboard and joins the band. No reading needed.
 </p>
 
-<h3 align="center">Version <!-- version -->1.3.5<!-- /version --></h3>
+<h3 align="center">Version <!-- version -->1.3.6<!-- /version --></h3>
 
 <p align="center">
   <a href="https://celikgumusdag.github.io/track-and-tone/"><b>Play it</b></a> ·
@@ -41,8 +41,8 @@
 
 ## The game
 
-- **32 animals, 24 instruments.** Eight in every world: the bear drums, the frog plays bass, the cat plays the harmonica, the whale plays the tuba.
-- **Four worlds** with their own animals, scenery and song: meadow, savanna, ice and beach. Tap the balloon to travel. Animals on the train come along and play the next song too.
+- **44 animals, 24 instruments.** The bear drums, the frog plays bass, the camel plays the tuba, the alien whistles.
+- **Ten worlds**, each with its own animals, scenery and song: meadow, safari, ski slopes, beach, camel desert, jungle, farm, space, under the sea and dinosaur land. Tap the balloon to travel. Animals on the train come along and play the next song too.
 - **A voice for everyone.** Meows, moos, roars, hoots, clicks and bubbles, all made in code.
 - **All around the planet.** Swipe to circle it. More animals wait at the sides and behind, including visitors from other worlds.
 - **Made for small hands.** Touch areas are large, taps that keep missing bring the nearest animal aboard, and after 3 quiet seconds a flashing circle points at someone to tap.
@@ -98,7 +98,8 @@ The number at the top of this page should match the one on the parents' ticket i
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.3.5** | Sharper picture and shadows | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1cf472e...main) |
+| **1.3.6** | Ten themed worlds, 12 new animals, loading screen, more favicons | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f2a7e4e...main) |
+| **1.3.5** | Sharper picture and shadows | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1cf472e...f2a7e4e) |
 | **1.3.4** | Made for toddlers: no age range | [compare](https://github.com/celikgumusdag/track-and-tone/compare/c8b5f87...1cf472e) |
 | **1.3.3** | Every animal has its own voice. Bigger, nearer train | [compare](https://github.com/celikgumusdag/track-and-tone/compare/86d8275...c8b5f87) |
 | **1.3.2** | Easier parent questions: single digits only | [compare](https://github.com/celikgumusdag/track-and-tone/compare/b41f030...86d8275) |
@@ -152,7 +153,7 @@ flowchart LR
 | Folder | What is in it |
 | :--- | :--- |
 | `src/app` | Screens, session clock, math question, saved choices |
-| `src/music` | Song notation, the four songs, and the conductor that turns riders into notes |
+| `src/music` | Song notation, the ten songs, and the conductor that turns riders into notes |
 | `src/audio` | Synthesis, instruments, mixer and sequencer |
 | `src/world` | The animals, worlds and outfits as plain data |
 | `src/scene` | Everything that is drawn |
