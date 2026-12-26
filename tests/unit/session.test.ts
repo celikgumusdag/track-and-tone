@@ -119,8 +119,11 @@ describe('Challenge', () => {
         .map((part) => (/\d/.test(part) ? Number(part) : part)) as [number, string, number];
       const expected = { '+': left + right, '−': left - right, '×': left * right }[sign];
       expect(answer, text).toBe(expected);
-      expect(answer).toBeGreaterThan(9);
-      expect(answer).toBeLessThan(100);
+      for (const digit of [left, right]) {
+        expect(digit, text).toBeGreaterThanOrEqual(2);
+        expect(digit, text).toBeLessThanOrEqual(9);
+      }
+      expect(answer, text).toBeGreaterThan(0);
       expect(challenge.check(answer)).toBe('solved');
       seen.add(sign);
       challenge.renew();

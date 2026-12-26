@@ -1,7 +1,7 @@
 export type Operation = '+' | '−' | '×';
 
 export interface Question {
-  /** As shown, such as `34 + 28`. */
+  /** As shown, such as `7 + 5`. */
   text: string;
   answer: number;
 }
@@ -14,10 +14,10 @@ const between = (low: number, high: number, random: () => number): number =>
   low + Math.min(high - low, Math.floor(random() * (high - low + 1)));
 
 /**
- * A basic plus, minus or times question: quick for a parent, too hard for the
- * ages this game is made for. Plus and minus always cross a ten, so counting on
- * fingers does not help. Wrong answers bring a new question, and three in a row
- * bring a pause, so random tapping does not get through.
+ * A plus, minus or times question with single digits: quick for a parent, and
+ * still hard for most of the ages this game is made for. Wrong answers bring a
+ * new question, and three in a row bring a pause, so random tapping does not get
+ * through.
  */
 export class Challenge {
   question: Question;
@@ -60,19 +60,16 @@ export class Challenge {
   private create(): Question {
     const { random } = this;
     const operation = OPERATIONS[this.operation] ?? '+';
-    if (operation === '×') {
-      const left = between(6, 9, random);
-      const right = between(6, 9, random);
-      return { text: `${left} × ${right}`, answer: left * right };
+    if (operation === '−') {
+      // The answer is always at least one.
+      const left = between(3, 9, random);
+      const right = between(2, left - 1, random);
+      return { text: `${left} − ${right}`, answer: left - right };
     }
-    // Two numbers whose last digits add up to more than ten.
-    const ones = between(5, 9, random);
-    const moreOnes = between(11 - ones, 9, random);
-    const left = between(1, 5, random) * 10 + ones;
-    const right = between(1, 3, random) * 10 + moreOnes;
-    const sum = left + right;
+    const left = between(2, 9, random);
+    const right = between(2, 9, random);
     return operation === '+'
-      ? { text: `${left} + ${right}`, answer: sum }
-      : { text: `${sum} − ${right}`, answer: left };
+      ? { text: `${left} + ${right}`, answer: left + right }
+      : { text: `${left} × ${right}`, answer: left * right };
   }
 }

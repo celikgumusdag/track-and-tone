@@ -9,7 +9,7 @@
   Tap an animal, it hops aboard and joins the band. No reading needed.
 </p>
 
-<h3 align="center">Version <!-- version -->1.3.1<!-- /version --></h3>
+<h3 align="center">Version <!-- version -->1.3.2<!-- /version --></h3>
 
 <p align="center">
   <a href="https://celikgumusdag.github.io/track-and-tone/"><b>Play it</b></a> ·
@@ -55,7 +55,7 @@
 
 ### For parents
 
-1. Solve a sum: adding, taking away or multiplying.
+1. Solve a single-digit sum: adding, taking away or multiplying.
 2. Choose 1 to 15 minutes (it starts at 5) and the volume.
 3. Hand over the phone or tablet.
 
@@ -97,7 +97,8 @@ The number at the top of this page should match the one on the parents' ticket i
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.3.1** | Every change now raises the last digit of the version | [compare](https://github.com/celikgumusdag/track-and-tone/compare/af03661...main) |
+| **1.3.2** | Easier parent questions: single digits only | [compare](https://github.com/celikgumusdag/track-and-tone/compare/b41f030...main) |
+| **1.3.1** | Every change now raises the last digit of the version | [compare](https://github.com/celikgumusdag/track-and-tone/compare/af03661...b41f030) |
 | **1.3.0** | Version history fix | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f029a6b...af03661) |
 | **1.2.0** | The game now says "Parents". Tests and deployment run separately. Version history here | [compare](https://github.com/celikgumusdag/track-and-tone/compare/94c10dd...d50751f) |
 | **1.1.1** | Always loads the newest files. Faster tests. Plain version number | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dfa70ed...94c10dd) |
