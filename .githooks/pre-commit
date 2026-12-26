@@ -1,0 +1,20 @@
+#!/bin/sh
+# Raises the patch version with every commit. Skip it once with SKIP_BUMP=1.
+set -e
+
+git_dir=$(git rev-parse --git-dir)
+
+[ -n "$SKIP_BUMP" ] && exit 0
+# The first commit keeps the version it was written with.
+git rev-parse --verify --quiet HEAD >/dev/null || exit 0
+# Merges, rebases and cherry-picks replay commits that already have a version.
+for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+  [ -e "$git_dir/$state" ] && exit 0
+done
+# Someone already ran `npm run bump minor`.
+if git diff --cached --unified=0 -- package.json | grep -q '^+  "version":'; then
+  exit 0
+fi
+
+node scripts/bump-version.mjs
+git add package.json package-lock.json

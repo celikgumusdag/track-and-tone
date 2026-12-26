@@ -1,0 +1,547 @@
+@import "@fontsource/bagel-fat-one/latin-400.css";
+
+/* Only the characters the grown-ups' ticket needs. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+:root {
+  --ink: #17324d;
+  --paper: #ffd75e;
+  --paper-light: #ffeaa6;
+  --paper-dark: #f2bb2f;
+  --signal: #d43420;
+  --signal-dark: #a62413;
+  --night: #131a4a;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --edge: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --notch: 13px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  background: #4db5e4;
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.35;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+
+/* Nothing on the canvas answers unless a ride is on. */
+body:not([data-screen="playing"]) #game {
+  pointer-events: none;
+}
+
+/* Brand */
+
+.brand {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top) + 6px);
+  inset-inline: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.brand h1 {
+  font: 400 clamp(2.3rem, 12vw, 3.3rem) / 1 var(--display);
+  letter-spacing: -0.01em;
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 9px var(--ink);
+}
+
+body:is([data-screen="playing"], [data-screen="locked"]) .brand {
+  display: none;
+}
+
+/* The grown-ups' ticket */
+
+.ticket {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: min(430px, 100% - 2 * var(--edge));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 18px 20px 10px;
+  border-radius: 20px;
+  background: var(--paper);
+  /* Holes along the tear line, like a train ticket. */
+  mask:
+    radial-gradient(circle var(--notch) at 0 calc(100% - 46px), #0000 98%, #000) 0 0 / 51% 100%
+      no-repeat,
+    radial-gradient(circle var(--notch) at 100% calc(100% - 46px), #0000 98%, #000) 100% 0 / 51%
+      100% no-repeat;
+}
+
+body:is([data-screen="playing"], [data-screen="locked"]) .ticket {
+  display: none;
+}
+
+.ticket h2 {
+  font: 400 1.62rem / 1.1 var(--display);
+}
+
+.view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 14px;
+}
+
+.version {
+  margin: 0 -20px;
+  padding: 9px 20px 0;
+  border-top: 3px dashed color-mix(in srgb, var(--ink) 32%, transparent);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.sum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font: 400 2.5rem / 1 var(--display);
+}
+
+.sum-answer {
+  min-width: 2.1em;
+  height: 1.45em;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.message {
+  min-height: 1.35em;
+  text-align: center;
+  font-weight: 650;
+  color: #8f1d0e;
+}
+
+.message:empty {
+  min-height: 0;
+  margin-top: -10px;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.keypad button {
+  height: 50px;
+  border-radius: 12px;
+  background: var(--paper-light);
+  font: 400 1.5rem / 1 var(--display);
+}
+
+.keypad button:active {
+  background: #fff;
+}
+
+.keypad button:disabled {
+  opacity: 0.45;
+}
+
+.keypad .enter {
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+.keypad .enter:active {
+  background: #0d2036;
+}
+
+.link {
+  min-height: 44px;
+  justify-self: center;
+  padding: 0 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.presets button {
+  height: 60px;
+  border-radius: 12px;
+  background: var(--paper-light);
+  font: 400 1.7rem / 1 var(--display);
+}
+
+.presets button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper button {
+  height: 52px;
+  border-radius: 12px;
+  background: var(--paper-light);
+  font: 400 1.8rem / 1 var(--display);
+}
+
+.stepper button:active,
+.presets button:active {
+  background: #fff;
+  color: var(--ink);
+}
+
+.stepper label {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.stepper input {
+  width: 2em;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  text-align: center;
+  font: 400 2rem / 1.2 var(--display);
+  appearance: textfield;
+  -moz-appearance: textfield;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.stepper input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.volume {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.volume legend {
+  float: left;
+  padding: 0 8px 0 0;
+  font-weight: 650;
+}
+
+.volume label {
+  position: relative;
+}
+
+.volume input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.volume span {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--paper-light);
+}
+
+.volume input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+
+.volume input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.primary {
+  min-height: 62px;
+  border-radius: 16px;
+  background: var(--signal);
+  box-shadow: 0 5px 0 var(--signal-dark);
+  color: #fff;
+  font: 400 1.5rem / 1 var(--display);
+}
+
+.primary:active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 var(--signal-dark);
+}
+
+.stub {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  font-size: 0.94rem;
+}
+
+.stub summary {
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.stub summary::-webkit-details-marker {
+  display: none;
+}
+
+.stub details p {
+  padding: 4px 0 2px;
+  text-align: left;
+}
+
+/* During a ride: one small lock, for grown-ups */
+
+.corner {
+  display: none;
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top) + 4px);
+  left: max(10px, env(safe-area-inset-left) + 4px);
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  opacity: 0.6;
+  touch-action: none;
+}
+
+body[data-screen="playing"] .corner {
+  display: block;
+}
+
+.corner-ring {
+  fill: rgb(23 50 77 / 0.3);
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  rotate: -90deg;
+  transform-origin: center;
+}
+
+.corner.holding {
+  opacity: 1;
+}
+
+.corner.holding .corner-ring {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.2s linear;
+}
+
+/* Time is up */
+
+.night,
+.unlock {
+  display: none;
+}
+
+body[data-screen="locked"] .night {
+  display: grid;
+  place-items: start center;
+  position: fixed;
+  inset: 0;
+  padding-top: calc(env(safe-area-inset-top) + 9dvh);
+  background: rgb(13 18 56 / 0.72);
+  touch-action: none;
+}
+
+.night-moon {
+  width: min(62vw, 38dvh);
+}
+
+body[data-screen="locked"] .unlock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom) + 14px);
+  translate: -50% 0;
+  min-height: 52px;
+  padding: 0 22px 0 12px;
+  border-radius: 26px;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.unlock svg {
+  width: 34px;
+}
+
+.unlock:focus-visible,
+.corner:focus-visible {
+  outline-color: #fff;
+}
+
+/* The gate after a ride keeps the frozen game dark behind the ticket. */
+body[data-screen="gate"][data-reason="expired"] #game {
+  filter: brightness(0.5) saturate(0.8);
+}
+
+/* Small phones */
+@media (max-height: 700px) and (orientation: portrait) {
+  .view {
+    gap: 8px;
+  }
+  .keypad button {
+    height: 44px;
+  }
+  .presets button,
+  .primary {
+    height: 54px;
+    min-height: 54px;
+  }
+  .brand h1 {
+    font-size: 2.1rem;
+  }
+}
+
+/* A phone on its side: ticket on the right, planet on the left */
+@media (orientation: landscape) and (max-height: 620px) {
+  .ticket {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+    width: min(390px, 48vw);
+    max-height: calc(100dvh - 20px);
+    padding-top: 14px;
+  }
+  .brand {
+    right: 50%;
+  }
+  .brand h1 {
+    font-size: 2.1rem;
+  }
+  .view {
+    gap: 7px;
+    padding-bottom: 10px;
+  }
+  .sum {
+    font-size: 1.9rem;
+  }
+  .keypad {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .keypad button {
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket.shake {
+    animation: shake 0.4s;
+  }
+  body[data-screen="locked"] .night {
+    animation: dim 0.5s both;
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-9px);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+  75% {
+    transform: translateX(-5px);
+  }
+}
+
+@keyframes dim {
+  from {
+    background-color: rgb(13 18 56 / 0);
+  }
+}

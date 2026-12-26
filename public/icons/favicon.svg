@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Track & Tone: the engine's steam turns into a pair of notes above a tiny planet. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2fa4dc" />
+      <stop offset="1" stop-color="#b5ebe6" />
+    </linearGradient>
+    <clipPath id="planet"><circle cx="256" cy="560" r="236" /></clipPath>
+  <clipPath id="corners"><rect width="512" height="512" rx="112" /></clipPath></defs>
+  <g clip-path="url(#corners)"><rect x="-100" y="-100" width="712" height="712" fill="url(#sky)" />
+
+  <!-- Planet and track -->
+  <circle cx="256" cy="560" r="236" fill="#6cc653" />
+  <g clip-path="url(#planet)">
+    <path d="M0 470c60-34 92 20 150-2s92-42 150-8 110-26 212 14v120H0z" fill="#46a04f" />
+  </g>
+  <g fill="none">
+    <circle cx="256" cy="560" r="243" stroke="#8a5a3b" stroke-width="22" stroke-dasharray="17 21.2" />
+    <circle cx="256" cy="560" r="255" stroke="#17324d" stroke-width="10" />
+  </g>
+
+  <!-- Engine -->
+  <g>
+    <rect x="118" y="196" width="118" height="26" rx="13" fill="#ffc93c" />
+    <path d="M130 214h94v62h-94z" fill="#12677a" />
+    <rect x="146" y="226" width="60" height="40" rx="8" fill="#d8f3f7" />
+    <path d="M130 262h148v-34h52a48 48 0 0 1 0 0h12a34 34 0 0 1 34 34v12a14 14 0 0 1-14 14H130z" fill="#e5412d" />
+    <rect x="262" y="226" width="16" height="62" fill="#ffc93c" />
+    <path d="M308 230v-30h-10l-6-26h56l-6 26h-10v30z" fill="#ffc93c" />
+    <circle cx="374" cy="252" r="14" fill="#fff2b0" />
+    <path d="M362 288h34l18 26h-58z" fill="#ffc93c" />
+    <rect x="122" y="280" width="246" height="20" rx="10" fill="#17324d" />
+    <g fill="#17324d">
+      <circle cx="170" cy="304" r="31" />
+      <circle cx="250" cy="298" r="25" />
+      <circle cx="318" cy="300" r="25" />
+    </g>
+    <g fill="#ffc93c">
+      <circle cx="170" cy="304" r="12" />
+      <circle cx="250" cy="298" r="9" />
+      <circle cx="318" cy="300" r="9" />
+    </g>
+  </g>
+
+  <!-- Steam that becomes music -->
+  <g fill="#fff">
+    <circle cx="312" cy="150" r="13" />
+    <circle cx="296" cy="128" r="9" />
+    <g transform="rotate(-9 280 80)">
+      <ellipse cx="226" cy="112" rx="25" ry="19" transform="rotate(-20 226 112)" />
+      <ellipse cx="312" cy="100" rx="25" ry="19" transform="rotate(-20 312 100)" />
+      <path d="M237 112V44q0-7 7-8l82-12q9-1 9 8v68h-13V58l-72 11v43z" />
+    </g>
+  </g>
+</g></svg>

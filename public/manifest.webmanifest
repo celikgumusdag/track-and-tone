@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "Track & Tone",
+  "short_name": "Track & Tone",
+  "description": "A cozy musical train for little kids. Tap an animal, it hops aboard and joins the band.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#4db5e4",
+  "theme_color": "#4db5e4",
+  "categories": ["games", "kids", "music"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/ride.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Animals playing music on the train"
+    },
+    {
+      "src": "screenshots/ticket.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Grown-ups set how long the ride lasts"
+    },
+    {
+      "src": "screenshots/wide.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "The whole planet on a larger screen"
+    }
+  ]
+}
