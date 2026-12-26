@@ -1,0 +1,33 @@
+# Versions
+
+The version badge in the [README](README.md) should match the one on the parents' ticket in the game.
+
+| Version | What changed | Code |
+| :---: | :--- | :---: |
+| **1.3.14** | Version notes in their own file, shorter README | [compare](https://github.com/celikgumusdag/track-and-tone/compare/86e3d1f...main) |
+| **1.3.13** | Larger badges | [compare](https://github.com/celikgumusdag/track-and-tone/compare/0bfb111...86e3d1f) |
+| **1.3.12** | A Play button that is really bigger | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1b04745...0bfb111) |
+| **1.3.11** | Bigger Play button | [compare](https://github.com/celikgumusdag/track-and-tone/compare/05d7944...1b04745) |
+| **1.3.10** | CI and Deploy badges under the Play button | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dec1b57...05d7944) |
+| **1.3.9** | Status badges on top, a Play button, contributing and requirements pages | [compare](https://github.com/celikgumusdag/track-and-tone/compare/6e91a68...dec1b57) |
+| **1.3.8** | Clearer page layout and steadier browser tests. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/98fe75d...6e91a68) |
+| **1.3.7** | New badges on this page. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/a4599e5...98fe75d) |
+| **1.3.6** | Ten themed worlds, 12 new animals, loading screen, more favicons | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f2a7e4e...a4599e5) |
+| **1.3.5** | Sharper picture and shadows | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1cf472e...f2a7e4e) |
+| **1.3.4** | Made for toddlers: no age range | [compare](https://github.com/celikgumusdag/track-and-tone/compare/c8b5f87...1cf472e) |
+| **1.3.3** | Every animal has its own voice. Bigger, nearer train | [compare](https://github.com/celikgumusdag/track-and-tone/compare/86d8275...c8b5f87) |
+| **1.3.2** | Easier parent questions: single digits only | [compare](https://github.com/celikgumusdag/track-and-tone/compare/b41f030...86d8275) |
+| **1.3.1** | Every change now raises the last digit of the version | [compare](https://github.com/celikgumusdag/track-and-tone/compare/af03661...b41f030) |
+| **1.3.0** | Version history fix | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f029a6b...af03661) |
+| **1.2.0** | The game now says "Parents". Tests and deployment run separately. Version history here | [compare](https://github.com/celikgumusdag/track-and-tone/compare/94c10dd...d50751f) |
+| **1.1.1** | Always loads the newest files. Faster tests. Plain version number | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dfa70ed...94c10dd) |
+| **1.1.0** | Tablet layout, 32 animals, sharper picture, more effects, pinch zoom, swipe around the planet, flashing hint circle, 1 to 15 minutes | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f4b2474...dfa70ed) |
+| **1.0.2** | Lighter graphics on slow phones | [compare](https://github.com/celikgumusdag/track-and-tone/compare/442875e...f4b2474) |
+| **1.0.1** | Starts where offline storage is blocked | [compare](https://github.com/celikgumusdag/track-and-tone/compare/d87eb9f...442875e) |
+| **1.0.0** | First release | [code](https://github.com/celikgumusdag/track-and-tone/tree/d87eb9f) |
+
+`package.json` holds the version, and the badge reads it from there.
+
+- `npm install` turns on a pre-commit hook that raises the last number with every commit, however small: 1.3.1, 1.3.2, 1.3.3.
+- `npm run bump minor` or `npm run bump major` picks another step; the hook then leaves the version alone.
+- `SKIP_BUMP=1 git commit` skips it once.

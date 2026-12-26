@@ -12,4 +12,4 @@ See [Adding things](README.md#adding-things) in the README.
 ## Conventions
 
 - A child needs no reading: no text, scores or ways to lose during a ride.
-- The pre-commit hook raises the version with every commit. Add a line for your change to [Versions](README.md#versions).
+- The pre-commit hook raises the version with every commit. Add a line for your change to [VERSIONS.md](VERSIONS.md).
