@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bump } from '../../scripts/bump-version.mjs';
+import { bump, showVersion } from '../../scripts/bump-version.mjs';
 import { INSTRUMENTS } from '../../src/audio/instruments';
 import { Seats } from '../../src/game/Seats';
 import { WAITING_SPOTS } from '../../src/scene/ground';
@@ -56,6 +56,12 @@ describe('Seats', () => {
 });
 
 describe('version bump', () => {
+  it('shows the new number in the README', () => {
+    expect(showVersion('v <!-- version -->1.0.0<!-- /version --> x', '1.2.3')).toBe(
+      'v <!-- version -->1.2.3<!-- /version --> x',
+    );
+  });
+
   it('raises the chosen part and resets the smaller ones', () => {
     expect(bump('1.4.9')).toBe('1.4.10');
     expect(bump('1.4.9', 'minor')).toBe('1.5.0');

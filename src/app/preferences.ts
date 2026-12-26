@@ -18,7 +18,7 @@ export function clampMinutes(value: number): number {
   return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.round(value)));
 }
 
-/** The last choices of the grown-up. Storage can be full, blocked or tampered with. */
+/** The last choices of the parent. Storage can be full, blocked or tampered with. */
 export function loadPreferences(storage: Pick<Storage, 'getItem'> = localStorage): Preferences {
   try {
     const saved: unknown = JSON.parse(storage.getItem(KEY) ?? '{}');

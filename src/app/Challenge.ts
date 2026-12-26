@@ -14,7 +14,7 @@ const between = (low: number, high: number, random: () => number): number =>
   low + Math.min(high - low, Math.floor(random() * (high - low + 1)));
 
 /**
- * A basic plus, minus or times question: quick for a grown-up, too hard for the
+ * A basic plus, minus or times question: quick for a parent, too hard for the
  * ages this game is made for. Plus and minus always cross a ten, so counting on
  * fingers does not help. Wrong answers bring a new question, and three in a row
  * bring a pause, so random tapping does not get through.

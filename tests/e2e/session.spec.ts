@@ -79,7 +79,7 @@ test('animals get on and off, and the balloon changes the world', async ({ page 
   expect((await inspect(page)).riders).toContain(first);
 });
 
-test('the game locks at the exact end and only a grown-up can start again', async ({ page }) => {
+test('the game locks at the exact end and only a parent can start again', async ({ page }) => {
   await freezeTime(page);
   await startRide(page, 1);
   await page.clock.runFor(1_000);
@@ -99,7 +99,7 @@ test('the game locks at the exact end and only a grown-up can start again', asyn
   expect(await inspect(page)).toEqual(frozen);
 
   // The way back leads through the question, without a shortcut.
-  await page.getByRole('button', { name: 'For grown-ups' }).tap();
+  await page.getByRole('button', { name: 'For parents' }).tap();
   await expect(page.getByRole('heading', { name: 'The ride is over' })).toBeVisible();
   await expect(page.locator('#gate-cancel')).toBeHidden();
   await unlock(page);
@@ -132,7 +132,7 @@ test('the corner lock needs a long press and an interrupted ride can go on', asy
   await expect(screen(page)).toHaveAttribute('data-screen', 'playing');
 
   await lock.dispatchEvent('pointerdown');
-  await expect(page.getByRole('heading', { name: 'Grown-ups only' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Parents only' })).toBeVisible();
   expect((await inspect(page)).mode).toBe('frozen');
   await page.getByRole('button', { name: 'Back to the ride' }).tap();
   await expect(screen(page)).toHaveAttribute('data-screen', 'playing');

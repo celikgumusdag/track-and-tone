@@ -18,7 +18,7 @@ export type FlowEvent =
   | 'askGrownUp'
   | 'cancel'
   | 'expired'
-  /** A grown-up opened the settings and walked away. */
+  /** A parent opened the settings and walked away. */
   | 'abandoned';
 
 export const FIRST_SCREEN: Screen = { name: 'gate', reason: 'welcome' };

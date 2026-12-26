@@ -9,11 +9,23 @@
   Tap an animal, it hops aboard and joins the band. No reading needed.
 </p>
 
+<h3 align="center">Version <!-- version -->1.2.0<!-- /version --></h3>
+
+<p align="center">
+  <a href="https://celikgumusdag.github.io/track-and-tone/"><b>Play it</b></a> ·
+  <a href="#versions">What changed</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/test.yml"><img src="https://github.com/celikgumusdag/track-and-tone/actions/workflows/test.yml/badge.svg" alt="Test status"></a>
+  <a href="https://github.com/celikgumusdag/track-and-tone/actions/workflows/deploy.yml"><img src="https://github.com/celikgumusdag/track-and-tone/actions/workflows/deploy.yml/badge.svg" alt="Deploy status"></a>
+</p>
+
 <p align="center">
   <img src="public/og.jpg" alt="A red toy train full of animals playing instruments circles a tiny round planet" width="820">
 </p>
 
-| For grown-ups | The ride | Bedtime |
+| For parents | The ride | Bedtime |
 | :---: | :---: | :---: |
 | <img src="public/screenshots/ticket.jpg" alt="A yellow train ticket with a choice of minutes" width="250"> | <img src="public/screenshots/ride.jpg" alt="Animals playing music on the train" width="250"> | <img src="docs/locked.jpg" alt="A sleeping moon over the frozen planet" width="250"> |
 
@@ -41,7 +53,7 @@
 - **Every touch does something.** Grass grows flowers, the sky throws stars, the engine whistles, and five animals on board start a parade with fireworks.
 - **No text, scores or ways to lose** while a child plays.
 
-### For grown-ups
+### For parents
 
 1. Solve a sum: adding, taking away or multiplying.
 2. Choose 1 to 15 minutes (it starts at 5) and the volume.
@@ -81,7 +93,18 @@ The browser tests run the game but skip the drawing, so they finish in about a m
 
 ## Versions
 
-`package.json` holds the version, and the grown-ups' ticket shows it.
+The number at the top of this page should match the one on the parents' ticket in the game.
+
+| Version | What changed | Code |
+| :---: | :--- | :---: |
+| **1.2.0** | "Parents" instead of "grown-ups". Tests and deployment run separately. Version history here | [compare](https://github.com/celikgumusdag/track-and-tone/compare/94c10dd...main) |
+| **1.1.1** | Always loads the newest files. Faster tests. Plain version number | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dfa70ed...94c10dd) |
+| **1.1.0** | Tablet layout, 32 animals, sharper picture, more effects, pinch zoom, swipe around the planet, flashing hint circle, 1 to 15 minutes, ages 3 to 6 | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f4b2474...dfa70ed) |
+| **1.0.2** | Lighter graphics on slow phones | [compare](https://github.com/celikgumusdag/track-and-tone/compare/442875e...f4b2474) |
+| **1.0.1** | Starts where offline storage is blocked | [compare](https://github.com/celikgumusdag/track-and-tone/compare/d87eb9f...442875e) |
+| **1.0.0** | First release | [code](https://github.com/celikgumusdag/track-and-tone/tree/d87eb9f) |
+
+`package.json` holds the version.
 
 - `npm install` turns on a pre-commit hook that raises the patch number with every commit.
 - `npm run bump minor` or `npm run bump major` makes a bigger step; the hook then leaves the version alone.
@@ -89,14 +112,16 @@ The browser tests run the game but skip the drawing, so they finish in about a m
 
 ## Publish on GitHub Pages
 
-The workflow in `.github/workflows/pages.yml` checks every push and deploys `main`. **GitHub Free only offers Pages for public repositories**, so a private repository runs the checks and skips the deployment. Pick one:
+Two workflows run on every push to `main`, and neither waits for the other:
 
-| | Do this |
+| Workflow | What it does |
 | :--- | :--- |
-| Make it public | Settings → General → Change visibility |
-| Keep it private | Use GitHub Pro, Team or Enterprise, and add the Actions variable `DEPLOY_PAGES` = `true` |
+| `.github/workflows/deploy.yml` | Builds and publishes to GitHub Pages, in about a minute |
+| `.github/workflows/test.yml` | Lint, types, unit and browser tests |
 
-Then choose **GitHub Actions** as the source under Settings → Pages, and run the workflow once from the Actions tab. The published site is public either way.
+So a new version goes live even if a test fails. Check the badges at the top.
+
+Pages needs a public repository, or a paid plan plus the Actions variable `DEPLOY_PAGES` = `true`, with **GitHub Actions** chosen under Settings → Pages. The published site is public either way.
 
 For another address, set `SITE_URL` when building. Only link previews depend on it.
 

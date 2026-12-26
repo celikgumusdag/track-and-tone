@@ -1,6 +1,6 @@
 @import "@fontsource/bagel-fat-one/latin-400.css";
 
-/* Only the characters the grown-ups' ticket needs. */
+/* Only the characters the parents' ticket needs. */
 @font-face {
   font-family: "Atkinson Hyperlegible Next Variable";
   font-style: normal;
@@ -126,7 +126,7 @@ body:is([data-screen="playing"], [data-screen="locked"]) .brand {
   display: none;
 }
 
-/* The grown-ups' ticket */
+/* The parents' ticket */
 
 .ticket {
   position: fixed;
@@ -392,7 +392,7 @@ body:is([data-screen="playing"], [data-screen="locked"]) .ticket {
   text-align: left;
 }
 
-/* During a ride: one small lock, for grown-ups */
+/* During a ride: one small lock, for parents */
 
 .corner {
   display: none;

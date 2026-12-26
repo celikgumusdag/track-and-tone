@@ -12,7 +12,7 @@ import { formatRemaining } from '../app/SessionClock';
 import { watchInstallOffer } from '../platform/device';
 import { element } from './dom';
 
-/** Where a grown-up sets up the ride. */
+/** Where a parent sets up the ride. */
 export class SettingsView {
   private readonly minutes = element<HTMLInputElement>('minutes');
   private readonly unit = element('minutes-unit');

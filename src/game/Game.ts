@@ -126,7 +126,7 @@ export class Game {
     this.showWorld(0);
   }
 
-  /** A quiet preview behind the grown-ups' screen. */
+  /** A quiet preview behind the parents' screen. */
   attract(cover: Cover): void {
     this.mode = 'attract';
     this.parade = 0;
@@ -144,7 +144,7 @@ export class Game {
     this.stage.start();
   }
 
-  /** Tells the camera which part of the screen the grown-ups' ticket hides. */
+  /** Tells the camera which part of the screen the parents' ticket hides. */
   cover(cover: Cover): void {
     this.stage.cover(cover);
   }
@@ -174,7 +174,7 @@ export class Game {
     this.train.joltEngine();
   }
 
-  /** Pauses a ride while a grown-up answers the question. */
+  /** Pauses a ride while a parent answers the question. */
   hold(): void {
     this.mode = 'frozen';
     this.fingers.clear();

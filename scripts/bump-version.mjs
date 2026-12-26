@@ -29,6 +29,14 @@ export function bump(version, part = 'patch') {
   }
 }
 
+/** Writes the version between the two markers in the README. */
+export function showVersion(readme, version) {
+  return readme.replace(
+    /(<!-- version -->).*?(<!-- \/version -->)/,
+    (_, open, close) => `${open}${version}${close}`,
+  );
+}
+
 function edit(file, change) {
   const data = JSON.parse(readFileSync(file, 'utf8'));
   change(data);
@@ -45,5 +53,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     data.version = next;
     data.packages[''].version = next;
   });
+  const readme = readFileSync('README.md', 'utf8');
+  writeFileSync('README.md', showVersion(readme, next));
   console.log(`${version} -> ${next}`);
 }

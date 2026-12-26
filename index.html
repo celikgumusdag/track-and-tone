@@ -9,7 +9,7 @@
     <title>Track & Tone</title>
     <meta
       name="description"
-      content="A cozy musical train for children aged 3 to 6. Tap an animal, it hops aboard and joins the band. Grown-ups set how long the ride lasts."
+      content="A cozy musical train for children aged 3 to 6. Tap an animal, it hops aboard and joins the band. Parents set how long the ride lasts."
     />
     <meta name="theme-color" content="#4db5e4" />
     <meta name="color-scheme" content="light" />
@@ -30,7 +30,7 @@
     <meta property="og:title" content="Track & Tone" />
     <meta
       property="og:description"
-      content="Tap an animal, it hops aboard and joins the band. A musical train for ages 3 to 6, with a timer for grown-ups."
+      content="Tap an animal, it hops aboard and joins the band. A musical train for ages 3 to 6, with a timer for parents."
     />
     <meta property="og:url" content="%SITE_URL%" />
     <meta property="og:image" content="%SITE_URL%og.jpg" />
@@ -45,14 +45,14 @@
     <meta name="twitter:title" content="Track & Tone" />
     <meta
       name="twitter:description"
-      content="Tap an animal, it hops aboard and joins the band. A musical train for ages 3 to 6, with a timer for grown-ups."
+      content="Tap an animal, it hops aboard and joins the band. A musical train for ages 3 to 6, with a timer for parents."
     />
     <meta name="twitter:image" content="%SITE_URL%og.jpg" />
   </head>
   <body data-screen="gate">
     <canvas id="game" aria-label="A toy train on a tiny planet. Tap the animals to hear them play."></canvas>
 
-    <button id="grownups" class="corner" type="button" aria-label="Grown-ups: press and hold">
+    <button id="grownups" class="corner" type="button" aria-label="Parents: press and hold">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <circle class="corner-ring" cx="24" cy="24" r="21" pathLength="100" />
         <path d="M16.5 22v-4a7.5 7.5 0 0 1 15 0v4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
@@ -82,7 +82,7 @@
         <path d="M16.5 22v-4a7.5 7.5 0 0 1 15 0v4" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
         <rect x="13" y="21" width="22" height="15.5" rx="4.5" fill="currentColor" />
       </svg>
-      For grown-ups
+      For parents
     </button>
 
     <header class="brand">
@@ -91,7 +91,7 @@
 
     <main id="ticket" class="ticket">
       <section id="gate" class="view" aria-labelledby="gate-title">
-        <h2 id="gate-title">Grown-ups first</h2>
+        <h2 id="gate-title">Parents first</h2>
         <p id="gate-text">Solve this to set up the ride.</p>
         <p class="sum" aria-live="polite">
           <span id="sum-question"></span>
