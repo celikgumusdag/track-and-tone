@@ -1,8 +1,8 @@
 {
   "name": "track-and-tone",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "private": true,
-  "description": "A cozy musical train game for children aged 3 to 6, on a tiny round planet",
+  "description": "A cozy musical train game for toddlers, on a tiny round planet",
   "license": "MIT",
   "author": "Çelik Gümüşdağ <celikgumusdag@gmail.com>",
   "type": "module",
