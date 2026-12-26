@@ -1,5 +1,5 @@
 #!/bin/sh
-# Raises the minor version with every commit, however small. Skip it once with SKIP_BUMP=1.
+# Raises the last digit of the version with every commit, however small. Skip it once with SKIP_BUMP=1.
 set -e
 
 git_dir=$(git rev-parse --git-dir)
@@ -19,6 +19,6 @@ fi
 # The README shows the version too. Stage it only when nothing else in it is waiting.
 if git diff --quiet -- README.md; then readme_clean=1; else readme_clean=; fi
 
-node scripts/bump-version.mjs minor
+node scripts/bump-version.mjs
 git add package.json package-lock.json
 [ -z "$readme_clean" ] || git add README.md

@@ -7,7 +7,7 @@
  *   npm run bump minor      1.4.2 -> 1.5.0
  *   npm run bump major      1.4.2 -> 2.0.0
  *
- * The pre-commit hook raises the minor number for every commit, so no change
+ * The pre-commit hook raises the last number for every commit, so no change
  * ships under an old number.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
