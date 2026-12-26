@@ -9,7 +9,7 @@
   Tap an animal, it hops aboard and joins the band. No reading needed.
 </p>
 
-<h3 align="center">Version <!-- version -->1.2.0<!-- /version --></h3>
+<h3 align="center">Version <!-- version -->1.3.0<!-- /version --></h3>
 
 <p align="center">
   <a href="https://celikgumusdag.github.io/track-and-tone/"><b>Play it</b></a> ·
@@ -97,6 +97,7 @@ The number at the top of this page should match the one on the parents' ticket i
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **1.3.0** | Every change now raises the version | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f029a6b...main) |
 | **1.2.0** | The game now says "Parents". Tests and deployment run separately. Version history here | [compare](https://github.com/celikgumusdag/track-and-tone/compare/94c10dd...d50751f) |
 | **1.1.1** | Always loads the newest files. Faster tests. Plain version number | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dfa70ed...94c10dd) |
 | **1.1.0** | Tablet layout, 32 animals, sharper picture, more effects, pinch zoom, swipe around the planet, flashing hint circle, 1 to 15 minutes, ages 3 to 6 | [compare](https://github.com/celikgumusdag/track-and-tone/compare/f4b2474...dfa70ed) |
@@ -106,8 +107,8 @@ The number at the top of this page should match the one on the parents' ticket i
 
 `package.json` holds the version.
 
-- `npm install` turns on a pre-commit hook that raises the patch number with every commit.
-- `npm run bump minor` or `npm run bump major` makes a bigger step; the hook then leaves the version alone.
+- `npm install` turns on a pre-commit hook that raises the minor number with every commit, however small: 1.3.0, 1.4.0, 1.5.0.
+- `npm run bump major` or `npm run bump patch` picks another step; the hook then leaves the version alone.
 - `SKIP_BUMP=1 git commit` skips it once.
 
 ## Publish on GitHub Pages

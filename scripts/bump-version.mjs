@@ -7,8 +7,8 @@
  *   npm run bump minor      1.4.2 -> 1.5.0
  *   npm run bump major      1.4.2 -> 2.0.0
  *
- * The pre-commit hook runs it for every commit, so the patch number counts
- * commits without anyone thinking about it.
+ * The pre-commit hook raises the minor number for every commit, so no change
+ * ships under an old number.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
