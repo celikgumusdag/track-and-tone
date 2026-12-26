@@ -11,7 +11,7 @@ describe('picture quality', () => {
     quality.fit(390, 844, 3);
     expect(quality.ratio).toBe(3);
     quality.fit(1280, 720, 1);
-    expect(quality.ratio).toBe(2);
+    expect(quality.ratio).toBe(2.4);
   });
 
   it('never draws more pixels than a 4K screen has', () => {
@@ -23,7 +23,7 @@ describe('picture quality', () => {
   it('shrugs off a single stall', () => {
     const quality = new Quality();
     quality.fit(390, 844, 3);
-    run(quality, 16, 30);
+    run(quality, 16, 210);
     quality.watch(900);
     expect(quality.ratio).toBe(3);
   });
@@ -31,16 +31,25 @@ describe('picture quality', () => {
   it('gets coarser while frames stay slow', () => {
     const quality = new Quality();
     quality.fit(1280, 720, 1);
-    run(quality, 40, 60);
-    expect(quality.ratio).toBeLessThan(2);
+    run(quality, 60, 300);
+    expect(quality.ratio).toBeLessThan(2.4);
   });
 
   it('does not return to a sharpness that was too slow', () => {
     const quality = new Quality();
     quality.fit(390, 844, 3);
-    run(quality, 40, 60);
+    run(quality, 60, 300);
     const settled = quality.ratio;
     run(quality, 16, 2000);
     expect(quality.ratio).toBe(settled);
+  });
+
+  it('stays sharp at 30 frames a second and never goes below one and a half', () => {
+    const quality = new Quality();
+    quality.fit(390, 844, 3);
+    run(quality, 34, 2000);
+    expect(quality.ratio).toBe(3);
+    run(quality, 90, 5000);
+    expect(quality.ratio).toBe(1.5);
   });
 });

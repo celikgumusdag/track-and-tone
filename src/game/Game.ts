@@ -101,7 +101,7 @@ export class Game {
     private readonly audio: AudioEngine,
     private readonly orchestra: Orchestra,
   ) {
-    this.sky = new Sky(Math.min(window.screen.width, window.screen.height) > 700 ? 3072 : 2048);
+    this.sky = new Sky(Math.min(window.screen.width, window.screen.height) > 700 ? 4096 : 3072);
     this.stage = new Stage(
       canvas,
       (seconds, time) => this.update(seconds, time),

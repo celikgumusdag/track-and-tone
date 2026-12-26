@@ -9,7 +9,7 @@
   Tap an animal, it hops aboard and joins the band. No reading needed.
 </p>
 
-<h3 align="center">Version <!-- version -->1.3.4<!-- /version --></h3>
+<h3 align="center">Version <!-- version -->1.3.5<!-- /version --></h3>
 
 <p align="center">
   <a href="https://celikgumusdag.github.io/track-and-tone/"><b>Play it</b></a> ·
@@ -98,7 +98,8 @@ The number at the top of this page should match the one on the parents' ticket i
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.3.4** | Made for toddlers: no age range | [compare](https://github.com/celikgumusdag/track-and-tone/compare/c8b5f87...main) |
+| **1.3.5** | Sharper picture and shadows | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1cf472e...main) |
+| **1.3.4** | Made for toddlers: no age range | [compare](https://github.com/celikgumusdag/track-and-tone/compare/c8b5f87...1cf472e) |
 | **1.3.3** | Every animal has its own voice. Bigger, nearer train | [compare](https://github.com/celikgumusdag/track-and-tone/compare/86d8275...c8b5f87) |
 | **1.3.2** | Easier parent questions: single digits only | [compare](https://github.com/celikgumusdag/track-and-tone/compare/b41f030...86d8275) |
 | **1.3.1** | Every change now raises the last digit of the version | [compare](https://github.com/celikgumusdag/track-and-tone/compare/af03661...b41f030) |

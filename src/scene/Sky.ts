@@ -195,7 +195,7 @@ export class Sky {
     shadow.camera.near = 4;
     shadow.camera.far = 34;
     shadow.normalBias = 0.05;
-    shadow.radius = 4;
+    shadow.radius = 1.5;
     this.group.add(backdrop, this.sunLight, this.sunLight.target, this.ambient);
   }
 
