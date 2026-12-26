@@ -4,9 +4,10 @@ export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  // Drawing 3D without a graphics card takes all the processor there is.
-  workers: 1,
-  timeout: 120_000,
+  // The tests skip the drawing (see helpers.ts), so several can share the processor.
+  workers: process.env.CI ? 4 : 2,
+  fullyParallel: true,
+  timeout: 60_000,
   use: {
     ...devices['Pixel 7'],
     baseURL: 'http://localhost:4173',

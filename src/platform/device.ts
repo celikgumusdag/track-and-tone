@@ -72,7 +72,7 @@ export async function registerServiceWorker(): Promise<void> {
   if (import.meta.env.DEV) return;
   try {
     // Merely looking at `serviceWorker` throws inside a sandboxed frame.
-    await navigator.serviceWorker?.register('./sw.js');
+    await navigator.serviceWorker?.register('./sw.js', { updateViaCache: 'none' });
   } catch (error) {
     console.warn('The game will not work offline:', error);
   }

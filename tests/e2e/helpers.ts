@@ -1,11 +1,31 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
+/**
+ * No test looks at the picture, and drawing it without a graphics card is what
+ * made the tests crawl. Shaders still compile and the game runs as usual; only
+ * the drawing itself is left out.
+ */
+function skipDrawing(): void {
+  const gl = WebGL2RenderingContext.prototype as unknown as Record<string, () => void>;
+  for (const call of [
+    'clear',
+    'drawArrays',
+    'drawElements',
+    'drawArraysInstanced',
+    'drawElementsInstanced',
+    'drawRangeElements',
+  ]) {
+    gl[call] = () => undefined;
+  }
+}
+
 /** Like the normal test, but any error on the page fails it. */
 export const test = base.extend<{ quietPage: undefined }>({
   quietPage: [
     async ({ page }, use) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(String(error)));
+      await page.addInitScript(skipDrawing);
       await use(undefined);
       expect(errors).toEqual([]);
     },

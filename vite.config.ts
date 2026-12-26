@@ -5,11 +5,10 @@ import { defineConfig } from 'vitest/config';
 /** Where the game is published. Link previews need absolute addresses. */
 const SITE_URL = process.env.SITE_URL ?? 'https://celikgumusdag.github.io/track-and-tone/';
 
-/** package.json is the only place that holds the version; CI adds its run number. */
+/** package.json is the only place that holds the version. */
 function appVersion(): string {
   const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
-  const build = process.env.GITHUB_RUN_NUMBER;
-  return build ? `${version}, build ${build}` : version;
+  return version;
 }
 
 function siteUrl(): Plugin {

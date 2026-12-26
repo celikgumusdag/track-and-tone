@@ -1,7 +1,8 @@
 /*
  * Template: vite.config.ts fills in the cache name and the file list.
- * Every build gets its own cache. A new version is fetched in the background
- * and used from the next start, never in the middle of a ride.
+ * Nothing is served from the cache while there is a network: every start asks
+ * the server, so a new version shows at once. The saved copy is only for playing
+ * without a network. A ride that is on never reloads.
  */
 const CACHE = '__CACHE__';
 const FILES = ['__FILES__'];
@@ -38,20 +39,21 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-  event.respondWith(request.mode === 'navigate' ? openPage(request) : openFile(request));
+  event.respondWith(newest(request));
 });
 
-/** The newest page when the network answers in time, otherwise the saved one. */
-async function openPage(request) {
+/** From the server when it answers in time, otherwise the saved copy. */
+async function newest(request) {
   const cache = await caches.open(CACHE);
+  // 'no-cache' also gets past the browser's own cache, which GitHub Pages fills for ten minutes.
+  const fromServer = () => fetch(request.url, { cache: 'no-cache' });
+  const saved = () => cache.match(request.mode === 'navigate' ? './' : request, ANY_HEADERS);
   try {
-    return await fetch(request, { signal: AbortSignal.timeout(PATIENCE_MS) });
+    return await Promise.race([fromServer(), tooLate()]);
   } catch {
-    return (await cache.match('./', ANY_HEADERS)) ?? Response.error();
+    return (await saved()) ?? fromServer();
   }
 }
 
-async function openFile(request) {
-  const cache = await caches.open(CACHE);
-  return (await cache.match(request, ANY_HEADERS)) ?? fetch(request);
-}
+const tooLate = () =>
+  new Promise((_, reject) => setTimeout(() => reject(new Error('No answer')), PATIENCE_MS));

@@ -77,7 +77,7 @@ npx playwright install chromium       # once
 npm run test:e2e                      # real browser: gate, lock, sound, offline, zoom
 ```
 
-The browser tests draw 3D without a graphics card, so they take several minutes.
+The browser tests run the game but skip the drawing, so they finish in about a minute without a graphics card.
 
 ## Versions
 
@@ -86,7 +86,6 @@ The browser tests draw 3D without a graphics card, so they take several minutes.
 - `npm install` turns on a pre-commit hook that raises the patch number with every commit.
 - `npm run bump minor` or `npm run bump major` makes a bigger step; the hook then leaves the version alone.
 - `SKIP_BUMP=1 git commit` skips it once.
-- On GitHub the run number is added, as in `1.2.7, build 31`, so two deployments never look the same.
 
 ## Publish on GitHub Pages
 
@@ -103,7 +102,7 @@ For another address, set `SITE_URL` when building. Only link previews depend on 
 
 ## How it works
 
-TypeScript, Three.js and the Web Audio API, built with Vite. There are no image, model or audio files: animals, scenery and every sound are made in code. The whole game is under 1 MB and works offline.
+TypeScript, Three.js and the Web Audio API, built with Vite. There are no image, model or audio files: animals, scenery and every sound are made in code. The whole game is under 1 MB and works offline. With a network it always loads the newest files; the saved copy is only used without one.
 
 ```mermaid
 flowchart LR

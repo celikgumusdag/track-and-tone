@@ -34,6 +34,13 @@ test('music plays during a ride and stops at the lock', async ({ page }) => {
   await tapAnimal(page);
   await expect.poll(() => loudness(page), { timeout: 20_000 }).toBeGreaterThan(0.02);
 
-  await expect(screen(page)).toHaveAttribute('data-screen', 'locked', { timeout: 75_000 });
+  // Both clocks jump to the last seconds, so nobody waits out the whole minute.
+  await page.evaluate(() => {
+    for (const clock of [Date, performance]) {
+      const now = clock.now.bind(clock);
+      clock.now = () => now() + 55_000;
+    }
+  });
+  await expect(screen(page)).toHaveAttribute('data-screen', 'locked');
   await expect.poll(() => loudness(page), { timeout: 3_000 }).toBe(0);
 });
