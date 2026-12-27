@@ -4,7 +4,7 @@ import { STATIONS, stationAngle } from '../../src/scene/ground';
 import { parkedAngle } from '../../src/scene/Train';
 
 describe('Guide', () => {
-  it('asks for one thing at a time, from the first animal to the balloon', () => {
+  it('asks for one thing at a time, from the first animal to the next world', () => {
     const guide = new Guide(2);
     expect(guide.step).toBe('board');
     guide.boarded();
@@ -16,7 +16,11 @@ describe('Guide', () => {
     guide.boarded();
     expect(guide.step).toBe('concert');
     guide.concertOver();
-    expect(guide.step).toBe('balloon');
+    expect(guide.step).toBe('track');
+    guide.trackLaid();
+    expect(guide.step).toBe('whistle');
+    expect(guide.whistle()).toBe(true);
+    expect(guide.step).toBe('travel');
   });
 
   it('ignores whatever is not the next step', () => {
@@ -24,6 +28,15 @@ describe('Guide', () => {
     expect(guide.whistle()).toBe(false);
     guide.arrived();
     guide.concertOver();
+    guide.trackLaid();
+    expect([guide.step, guide.stop]).toEqual(['board', 0]);
+  });
+
+  it('starts at the first station after a trip', () => {
+    const guide = new Guide(2, 'arrive');
+    guide.boarded();
+    expect(guide.step).toBe('arrive');
+    guide.arrived();
     expect([guide.step, guide.stop]).toEqual(['board', 0]);
   });
 });

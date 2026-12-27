@@ -121,7 +121,7 @@ function toMatrix({ at = [0, 0, 0], turn = [0, 0, 0], scale = 1 }: Placement): T
 /** Seconds since the start, shared by every material that moves. */
 export const sceneTime = { value: 0 };
 
-function createToyMaterial(windy: boolean): THREE.MeshStandardMaterial {
+export function createToyMaterial(windy: boolean): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38 });
   material.customProgramCacheKey = () => `toy-${windy}`;
   material.onBeforeCompile = (shader) => {

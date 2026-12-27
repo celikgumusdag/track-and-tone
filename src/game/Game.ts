@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import type { AudioEngine } from '../audio/AudioEngine';
 import type { Orchestra } from '../audio/Orchestra';
 import { AnimalActor, type Pose } from '../scene/AnimalActor';
-import { Balloon } from '../scene/Balloon';
 import { Clouds } from '../scene/Clouds';
 import { Flyers } from '../scene/Flyers';
 import { STATIONS, stationAngle, WAITING_SPOTS } from '../scene/ground';
@@ -20,6 +19,7 @@ import { ALL_ANIMALS, type Animal, CREWS, ROSTERS } from '../world/animals';
 import { nextSkin, PLAIN } from '../world/skins';
 import { SEAT_COUNT, WORLDS, type World } from '../world/worlds';
 import { Guide, type GuideStep } from './Guide';
+import { Journey, planRoute } from './Journey';
 import { PinchView } from './PinchView';
 import { Seats } from './Seats';
 
@@ -33,7 +33,6 @@ const PARADE_SECONDS = 9;
 const HINT_AFTER = 3;
 /** Seconds without a touch before the picture glides back to the whole planet. */
 const ZOOM_BACK_AFTER = 6;
-const TRAVEL_SECONDS = 1.7;
 /** Fingers of small children land near, not on, what they aim for. */
 const MIN_TOUCH_RADIUS = 58;
 const RAINBOW_TRAIL = ['#ed4839', '#ff9433', '#ffd440', '#40bf73', '#2e99e6', '#8c5cdb'] as const;
@@ -55,6 +54,10 @@ const GUESTS = 3;
 
 /** Radians per second between two stations. */
 const RIDE_SPEED = 0.62;
+/** And between two worlds. */
+const TRAVEL_SPEED = 1.3;
+/** One note for this many new pieces of track. */
+const PIECES_PER_NOTE = 4;
 /** Seconds between two jumps of the animal whose turn it is. */
 const WAVE_EVERY = 2.6;
 /** Seconds between two calls to a child who has not touched anything. */
@@ -62,15 +65,17 @@ const CALL_EVERY = 5;
 
 type Mode = 'attract' | 'play' | 'frozen';
 
+const STATION_SPOTS = STATIONS.map((spot) => WAITING_SPOTS[spot]);
+
 /** The toy itself: animals, train and planet, and what happens when they are touched. */
 export class Game {
   private readonly stage: Stage;
   private readonly sky: Sky;
-  private readonly planet = new Planet();
+  private planet = new Planet();
   private readonly train = new Train();
   private readonly particles = new Particles();
   private readonly sprouts = new Sprouts();
-  private readonly balloon = new Balloon();
+  private readonly journey = new Journey(this.train);
   private readonly clouds = new Clouds();
   private readonly actors = new Map<string, AnimalActor>();
   private readonly seats = new Seats(SEAT_COUNT);
@@ -91,7 +96,10 @@ export class Game {
   private nextFirework = 0;
   private nextSteam = 0;
   private nextWeather = 0;
-  private travel: { progress: number; swapped: boolean } | null = null;
+  /** The last piece of track that made a sound. */
+  private laidPiece = 0;
+  /** Butterflies and birds of a new world come out little by little. */
+  private flock = 1;
   private speed = TRAIN_SPEED;
   /** How far the camera has moved around the planet. */
   private orbit = 0;
@@ -123,7 +131,8 @@ export class Game {
       this.planet.group,
       this.train.group,
       this.sprouts.mesh,
-      this.balloon.group,
+      this.journey.group,
+      this.journey.planet.group,
       this.particles.points,
       this.hint.group,
     );
@@ -166,9 +175,6 @@ export class Game {
     this.orbit = 0;
     this.stage.look(this.pinch.view);
     this.parade = 0;
-    this.travel = null;
-    this.planet.group.scale.setScalar(1);
-    this.planet.group.rotation.y = 0;
     this.seats.clear();
     // Always the same world first, so the start is easy to recognize.
     this.showWorld(0, true);
@@ -260,6 +266,11 @@ export class Game {
     if (this.mode !== 'play' || !this.guide?.whistle()) return;
     this.noticeTouch();
     this.whistle();
+    if (this.guide.step === 'travel') {
+      this.journey.depart();
+      this.audio.playEffect('whoosh', { gain: 0.35 });
+      return;
+    }
     const next = this.passenger(this.guide.stop + 1);
     if (next) this.popUp(next);
   }
@@ -270,7 +281,6 @@ export class Game {
     world: string;
     riders: readonly string[];
     waiting: { id: string; x: number; y: number; behind: boolean }[];
-    balloon: { x: number; y: number };
     zoom: number;
     orbit: number;
     hinting: boolean;
@@ -291,7 +301,6 @@ export class Game {
           ...spot(actor.center()),
           behind: !this.inFront(actor),
         })),
-      balloon: spot(this.balloon.center()),
       zoom: this.pinch.view.zoom,
       orbit: this.orbit,
       hinting: this.hint.visible,
@@ -322,7 +331,7 @@ export class Game {
       return this.stage.toScreen(point).distanceTo(finger) / radius;
     };
 
-    const targets = this.guide && !this.travel ? this.guidedTargets(this.guide, reach) : [];
+    const targets = this.guide ? this.guidedTargets(this.guide, reach) : [];
     // The engine is bigger than it is important, so animals next to it win.
     targets.push({
       distance: reach(this.train.enginePosition(), 1.15) + 0.12,
@@ -361,11 +370,6 @@ export class Game {
     if (guide.step === 'whistle') {
       const distance = reach(this.train.enginePosition(), 1.15);
       targets.push({ distance, run: () => this.blowWhistle() });
-    }
-    if (guide.step === 'balloon') {
-      const size = this.balloon.group.scale.x;
-      const distance = reach(this.balloon.center(), 1.9 * size);
-      targets.push({ distance, run: () => this.startTravel() });
     }
     return targets;
   }
@@ -451,9 +455,8 @@ export class Game {
   }
 
   /** Back to the planet with new clothes, or out of sight when home is in another world. */
-  private sendHome(actor: AnimalActor): void {
+  private sendHome(actor: AnimalActor, spot = this.homeSpot(actor.animal)): void {
     this.updatePlayers();
-    const spot = this.homeSpot(actor.animal);
     const seat = actor.group.position.clone();
     const away = (): Pose => ({ position: seat, up: new THREE.Vector3(0, 1, 0), scale: 0.01 });
     actor.hopTo(spot ?? away, {
@@ -513,11 +516,12 @@ export class Game {
   private paint(x: number, y: number, count: number): void {
     const { width, height } = this.stage.size;
     this.orchestra.playTouch(1 - y / height, (x / width) * 1.4 - 0.7);
-    const [hit] = this.stage.rayAt(x, y).intersectObject(this.planet.surface);
+    const grounds = [this.planet, this.journey.planet].filter((planet) => planet.group.visible);
+    const [hit] = this.stage.rayAt(x, y).intersectObjects(grounds.map((planet) => planet.surface));
     if (hit) {
       const { point } = hit;
       const normal = hit.face?.normal ?? new THREE.Vector3(0, 1, 0);
-      this.sprouts.grow(point, normal);
+      if (hit.object === this.planet.surface) this.sprouts.grow(point, normal);
       this.particles.burst({
         kind: 'ring',
         at: point.clone().addScaledVector(normal, 0.2),
@@ -557,69 +561,106 @@ export class Game {
     this.audio.playEffect('twinkle', { gain: 0.35 });
   }
 
-  private startTravel(): void {
-    this.travel = { progress: 0, swapped: false };
-    this.emptyTrain();
-    this.audio.playEffect('whoosh', { gain: 0.5 });
+  /** The next world appears, and the track grows toward it. */
+  private layTrack(): void {
+    this.laidPiece = 0;
+    this.journey.begin(
+      planRoute(this.stage.aspect, this.train.angle),
+      this.world,
+      this.nextWorld,
+      STATION_SPOTS,
+      (offset) => this.stage.viewFor(offset),
+    );
     this.audio.playEffect('twinkle', { gain: 0.3 });
-    this.balloon.flyAway();
   }
 
-  /** Everyone hops off, so the next world starts with an empty train. */
+  private get nextWorld(): World {
+    return WORLDS[(this.worldIndex + 1) % WORLDS.length] ?? this.world;
+  }
+
+  private updateJourney(seconds: number, beat: number): void {
+    const { journey } = this;
+    journey.update(seconds, this.planet);
+    this.stage.frame(journey.shot.center, journey.shot.reach);
+    this.sky.light(journey.shot.light, journey.shot.shadow);
+    if (!journey.active) return;
+    journey.planet.update(seconds, beat, 0, this.orbit);
+    const share = THREE.MathUtils.smoothstep(journey.progress, 0.2, 0.9);
+    this.sky.blendWorlds(this.world, this.nextWorld, share);
+    const { head } = journey;
+    if (!head || head.index < this.laidPiece + PIECES_PER_NOTE) return;
+    // The track climbs, and so does its little tune.
+    this.laidPiece = head.index;
+    this.orchestra.playTouch(head.share, this.pan(head.position));
+    this.particles.burst({
+      kind: 'star',
+      at: head.position,
+      color: ['#ffd23f', '#ffffff', '#ff7fa8'],
+      count: 5,
+      speed: 2,
+      gravity: 1.5,
+      size: 0.6,
+      life: 0.9,
+    });
+  }
+
+  /** The whole train has left the old world: from here on the new one is the middle of everything. */
+  private land(): void {
+    const { world: old, planet } = this;
+    this.planet = this.journey.planet;
+    const shift = this.journey.land(planet);
+    this.planet.group.position.set(0, 0, 0);
+    this.particles.shift(shift);
+    this.worldIndex = WORLDS.indexOf(this.nextWorld);
+    this.guide = new Guide(STATIONS.length, 'arrive');
+    this.orbit = 0;
+    if (this.world !== old) this.sky.setWorld(this.world);
+    this.sprouts.setWorld(this.world);
+    this.flyers.setWorld(this.world);
+    this.flock = 0;
+    this.assignStations();
+    const first = this.passenger(0);
+    if (first && this.seats.indexOf(first.id) < 0) this.popUp(first);
+  }
+
+  /** Where the train stops first in a new world: the next time it passes the first station. */
+  private firstHalt(): number {
+    const turn = Math.PI * 2;
+    const laps = Math.ceil((this.train.angle - parkedAngle(0) - 0.001) / turn);
+    return parkedAngle(0) + laps * turn;
+  }
+
+  /** Everyone says goodbye, so the new world starts with an empty train and its own song. */
+  private arriveInWorld(guide: Guide): void {
+    this.train.angle = parkedAngle(0);
+    this.emptyTrain();
+    this.loadSong();
+    this.orchestra.start();
+    this.audio.playEffect('twinkle', { gain: 0.3 });
+    this.stopAtStation(guide);
+  }
+
   private emptyTrain(): void {
     const riders = [...this.seats.riders];
     this.seats.clear();
-    this.parade = 0;
     for (const id of riders) {
       const actor = this.actors.get(id);
-      if (actor) this.sendHome(actor);
+      if (actor) this.sendHome(actor, null);
     }
   }
 
-  private updateTravel(seconds: number): void {
-    const { travel } = this;
-    if (!travel) return;
-    travel.progress = Math.min(1, travel.progress + seconds / TRAVEL_SECONDS);
-    const t = travel.progress;
-    const shrink = Math.abs(Math.cos(t * Math.PI)) ** 0.7;
-    const size = Math.max(0.04, shrink);
-    this.planet.group.scale.setScalar(size);
-    this.planet.group.rotation.y = THREE.MathUtils.smootherstep(t, 0, 1) * Math.PI * 4;
-    this.sprouts.mesh.scale.setScalar(size);
-    if (t >= 0.5 && !travel.swapped) {
-      travel.swapped = true;
-      this.particles.burst({
-        kind: ['puff', 'star'],
-        at: new THREE.Vector3(0, 3, 3),
-        color: ['#ffffff', this.world.sky[1], '#ffd75e'],
-        count: 46,
-        speed: 7,
-        size: 1.5,
-        growth: 1.7,
-        life: 1.2,
-      });
-      // In case a tap that was already under way put someone back on.
-      this.seats.clear();
-      this.showWorld((this.worldIndex + 1) % WORLDS.length, true);
-      this.orchestra.start();
-    }
-    if (t >= 1) {
-      this.travel = null;
-      this.planet.group.rotation.y = 0;
-    }
-  }
-
-  /** Builds a world around whoever is on the train; nobody is, after a balloon trip. */
+  /** Builds a world around whoever is on the train. */
   private showWorld(index: number, guided = false): void {
     this.worldIndex = index;
     this.guide = guided ? new Guide(STATIONS.length) : null;
     const { world } = this;
-    this.planet.setWorld(world, guided ? STATIONS.map((spot) => WAITING_SPOTS[spot]) : undefined);
+    this.journey.reset();
+    this.flock = 1;
+    this.planet.group.scale.setScalar(1);
+    this.planet.setWorld(world, guided ? STATION_SPOTS : undefined);
     this.sprouts.setWorld(world);
     this.flyers.setWorld(world);
-    this.sprouts.mesh.scale.setScalar(1);
     this.sky.setWorld(world);
-    this.balloon.setNextWorld(WORLDS[(index + 1) % WORLDS.length] ?? world);
 
     const riders = new Set(this.seats.riders);
     for (const actor of [...this.actors.values()]) {
@@ -642,10 +683,7 @@ export class Game {
 
   /** The train stands at the first station, where one animal waits. */
   private prepareStations(): void {
-    this.spots.clear();
-    CREWS[this.world.id].forEach((id, stop) => {
-      this.spots.set(id, STATIONS[stop] ?? 0);
-    });
+    this.assignStations();
     this.orbit = 0;
     this.train.angle = parkedAngle(0);
     this.speed = 0;
@@ -654,11 +692,22 @@ export class Game {
     const first = this.passenger(0);
     const home = first && this.homeSpot(first);
     if (home) this.add(first, home);
+    this.loadSong();
+    this.updatePlayers();
+  }
+
+  private assignStations(): void {
+    this.spots.clear();
+    CREWS[this.world.id].forEach((id, stop) => {
+      this.spots.set(id, STATIONS[stop] ?? 0);
+    });
+  }
+
+  private loadSong(): void {
     this.orchestra.load(
       this.world.id,
       CREWS[this.world.id].flatMap((_, stop) => this.passenger(stop) ?? []),
     );
-    this.updatePlayers();
   }
 
   private passenger(stop: number): Animal | undefined {
@@ -684,38 +733,73 @@ export class Game {
   /** Drives to the next station with the camera alongside, and stops there by itself. */
   private drive(guide: Guide, seconds: number): number {
     const ease = (to: number, rate: number) => THREE.MathUtils.damp(this.speed, to, rate, seconds);
-    if (guide.step === 'concert') return ease(PARADE_SPEED, 2);
-    if (guide.step === 'balloon') return ease(TRAIN_SPEED, 2);
-    if (guide.step !== 'ride') return 0;
+    switch (guide.step) {
+      case 'concert': {
+        // Around to the front, where the way to the next world begins.
+        const share = THREE.MathUtils.smoothstep(1 - this.parade / PARADE_SECONDS, 0, 1);
+        this.orbit = THREE.MathUtils.lerp(stationAngle(guide.stop), Math.PI * 2, share);
+        return ease(PARADE_SPEED, 2);
+      }
+      case 'track':
+        return this.approach(this.journey.haltAngle, 1, seconds);
+      case 'travel':
+        return ease(TRAVEL_SPEED, 1.2);
+      case 'arrive': {
+        const speed = this.approach(this.firstHalt(), TRAVEL_SPEED, seconds);
+        if (speed === 0) this.arriveInWorld(guide);
+        return speed;
+      }
+      case 'ride':
+        return this.rideOn(guide, seconds);
+      default:
+        return 0;
+    }
+  }
 
+  /** The speed that ends exactly at an angle; 0 once the train stands there. */
+  private approach(to: number, fastest: number, seconds: number): number {
+    const left = to - this.train.angle;
+    const wanted = Math.min(fastest, 0.05 + left * 1.3);
+    const speed = THREE.MathUtils.damp(this.speed, wanted, 4, seconds);
+    if (left > speed * seconds) return speed;
+    this.train.angle = to;
+    return 0;
+  }
+
+  private rideOn(guide: Guide, seconds: number): number {
     const from = parkedAngle(guide.stop);
     const to = parkedAngle(guide.stop + 1);
+    const speed = this.approach(to, RIDE_SPEED, seconds);
     const left = to - this.train.angle;
-    const speed = ease(Math.min(RIDE_SPEED, 0.05 + left * 1.3), 4);
-    const arrived = left <= speed * seconds;
-    const share = arrived ? 1 : THREE.MathUtils.smoothstep(1 - left / (to - from), 0, 1);
+    const share = THREE.MathUtils.smoothstep(1 - left / (to - from), 0, 1);
     this.orbit = THREE.MathUtils.lerp(
       stationAngle(guide.stop),
       stationAngle(guide.stop + 1),
       share,
     );
-    if (!arrived) return speed;
-    this.train.angle = to;
+    if (speed === 0) this.stopAtStation(guide);
+    return speed;
+  }
+
+  private stopAtStation(guide: Guide): void {
     this.train.joltEngine();
     this.audio.playEffect('land', { gain: 0.3 });
     guide.arrived();
     this.idle = 0;
     this.nextWave = 0;
     this.nextCall = HINT_AFTER;
-    return 0;
   }
 
   /** Keeps the circle on the one thing to do now, and calls louder when nothing happens. */
   private updateGuide(guide: Guide, seconds: number): void {
     if (guide.step === 'concert' && this.parade <= 0) {
       guide.concertOver();
+      this.layTrack();
+    }
+    if (guide.step === 'track' && this.journey.laid && this.speed === 0) {
+      guide.trackLaid();
       this.idle = 0;
-      this.balloon.callAttention();
+      this.nextCall = HINT_AFTER;
     }
     this.idle += seconds;
     if (this.idle > ZOOM_BACK_AFTER) this.pinch.relax(1 - Math.exp(-2.2 * seconds));
@@ -723,20 +807,13 @@ export class Game {
     this.hint.insist(this.idle > HINT_AFTER);
 
     const passenger = this.nextPassenger();
-    if (this.travel) {
-      this.hint.hide();
-    } else if (passenger) {
+    if (passenger) {
       this.hint.pointAt(
         () => ({ center: passenger.center(), size: passenger.group.scale.y * 2.1 }),
         true,
       );
     } else if (guide.step === 'whistle') {
       this.hint.pointAt(() => this.whistleSpot(), true);
-    } else if (guide.step === 'balloon') {
-      this.hint.pointAt(
-        () => ({ center: this.balloon.center(), size: this.balloon.group.scale.x * 2.4 }),
-        true,
-      );
     } else {
       this.hint.hide();
     }
@@ -746,7 +823,7 @@ export class Game {
       this.nextWave = WAVE_EVERY;
       passenger.callAttention();
     }
-    if (this.idle < this.nextCall || this.travel) return;
+    if (this.idle < this.nextCall) return;
     this.nextCall = this.idle + CALL_EVERY;
     if (passenger) {
       const pan = this.pan(passenger.center());
@@ -754,9 +831,6 @@ export class Game {
     } else if (guide.step === 'whistle') {
       this.audio.playEffect('twinkle', { gain: 0.16 });
       this.train.joltEngine();
-    } else if (guide.step === 'balloon') {
-      this.audio.playEffect('twinkle', { gain: 0.16 });
-      this.balloon.callAttention();
     }
   }
 
@@ -843,13 +917,13 @@ export class Game {
     if (playing) {
       this.updateParade(seconds);
       if (this.guide) this.updateGuide(this.guide, seconds);
-      this.updateTravel(seconds);
       this.showBeats();
       this.stage.look(this.pinch.view);
       this.runDueTaps();
     } else {
       this.orbit += seconds * 0.12;
     }
+    if (this.journey.landed) this.land();
     if (playing && this.guide) {
       this.speed = this.drive(this.guide, seconds);
     } else {
@@ -859,14 +933,18 @@ export class Game {
     const { orbit } = this;
     this.stage.turnTo(orbit);
     this.train.update(seconds, this.speed, beat);
+    this.updateJourney(seconds, beat);
     this.updateSteam(seconds);
     this.updateWeather(seconds);
     this.planet.update(seconds, beat, playing ? this.seats.riders.length / SEAT_COUNT : 0, orbit);
-    this.flyers.update(time, this.planet.group.scale.x);
-    this.rainbow.update(seconds, this.parade > 0 && !this.travel, orbit);
+    this.sprouts.mesh.scale.setScalar(this.planet.group.scale.x);
+    this.flock = Math.min(1, this.flock + seconds * 0.5);
+    this.flyers.update(time, this.planet.group.scale.x * this.flock);
+    this.rainbow.update(seconds, this.parade > 0, orbit);
     this.hint.update(seconds, this.stage.camera);
     this.sky.update(seconds, orbit);
     this.clouds.update(time, this.sky.night, orbit);
+    this.clouds.group.position.copy(this.journey.shot.center);
     this.sprouts.update(seconds);
     this.particles.update(seconds);
 
@@ -875,19 +953,6 @@ export class Game {
       actor.update(seconds, time, beat, this.stage.facing, sleepy);
       if (playing) this.audio.setPan(actor.id, this.pan(actor.group.position));
     }
-
-    const { width, height } = this.stage.size;
-    const tall = height > width;
-    const anchor = this.stage.pointAt(
-      tall ? 0.8 : 0.13,
-      tall ? 0.19 : 0.36,
-      this.stage.distance - 4,
-    );
-    const wantedPixels = Math.min(104, Math.min(width, height) * 0.23);
-    const size = wantedPixels / 2.1 / this.stage.unitAt(anchor);
-    this.balloon.group.visible =
-      this.mode !== 'attract' && (!this.guide || this.guide.step === 'balloon');
-    this.balloon.update(seconds, time, anchor, size);
   }
 
   private showBeats(): void {
@@ -987,7 +1052,7 @@ export class Game {
       (Math.random() - 0.5) * 12,
       snowing ? 9 + Math.random() * 2 : 2 + Math.random() * 5,
       (Math.random() - 0.4) * 9,
-    );
+    ).add(this.journey.shot.center);
     this.particles.burst({
       kind: bubbling ? 'ring' : 'dot',
       at,

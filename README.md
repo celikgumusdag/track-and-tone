@@ -54,8 +54,8 @@
 Made for phones and tablets. It works in a desktop browser too.
 
 - **44 animals, 24 instruments.** The bear drums, the frog plays bass, the camel plays the tuba, the alien whistles.
-- **One thing at a time.** In every world a flashing circle always shows the next step without a word: an animal gets on, the whistle button sends the train to the next station, five animals give a concert, and the balloon flies on. The train stops by itself, and every ride starts in the meadow.
-- **Ten worlds**, each with its own animals, scenery and song: meadow, safari, ski slopes, beach, camel desert, jungle, farm, space, under the sea and dinosaur land. Tap the balloon to travel: everyone hops off, and the next world starts with an empty train.
+- **One thing at a time.** In every world a flashing circle always shows the next step without a word: an animal gets on, the whistle button sends the train to the next station, five animals give a concert, and one more whistle sends everybody to the next world. The train stops by itself, and every ride starts in the meadow.
+- **Ten worlds**, each with its own animals, scenery and song: meadow, safari, ski slopes, beach, camel desert, jungle, farm, space, under the sea and dinosaur land. The next world appears in the sky, the track grows toward it piece by piece, and the train rides across with everyone on board. At the first station they hop off, and the new world starts with an empty train.
 - **A voice for everyone.** Meows, moos, roars, hoots, clicks and bubbles, all made in code.
 - **All around the planet.** Five stations circle each world, and the view follows the train from one to the next.
 - **Made for small hands.** Touch areas are large, and whatever comes next answers from even further away. After 3 quiet seconds the circle grows and the animal calls.

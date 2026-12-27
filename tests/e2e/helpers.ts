@@ -38,11 +38,10 @@ interface Inspection {
   world: string;
   riders: string[];
   waiting: { id: string; x: number; y: number; behind: boolean }[];
-  balloon: { x: number; y: number };
   zoom: number;
   orbit: number;
   hinting: boolean;
-  step: 'board' | 'whistle' | 'ride' | 'concert' | 'balloon' | null;
+  step: 'board' | 'whistle' | 'ride' | 'concert' | 'track' | 'travel' | 'arrive' | null;
 }
 
 export const inspect = (page: Page): Promise<Inspection> =>
@@ -128,7 +127,7 @@ export async function boardNext(page: Page): Promise<string> {
   return animal.id;
 }
 
-/** Plays one world to its end, up to the balloon. */
+/** Plays one world to its end, up to the whistle for the next world. */
 export async function rideAround(page: Page): Promise<string[]> {
   const riders: string[] = [];
   await page.clock.runFor(2_000);
@@ -139,14 +138,16 @@ export async function rideAround(page: Page): Promise<string[]> {
     await page.locator('#whistle').tap();
     await runUntil(page, 'board');
   }
-  await runUntil(page, 'balloon');
+  await runUntil(page, 'track');
+  await runUntil(page, 'whistle');
   return riders;
 }
 
-/** Flies on to the next world. */
-export async function flyOn(page: Page): Promise<void> {
+/** Takes the train to the next world, up to its first station. */
+export async function travelOn(page: Page): Promise<void> {
   await page.clock.runFor(500);
-  const { balloon } = await inspect(page);
-  await page.touchscreen.tap(balloon.x, balloon.y);
-  await page.clock.runFor(4_000);
+  await page.locator('#whistle').tap();
+  await runUntil(page, 'arrive');
+  await runUntil(page, 'board');
+  await page.clock.runFor(1_500);
 }

@@ -149,6 +149,15 @@ export class Particles {
     }
   }
 
+  /** Goes along when the origin moves. */
+  shift(by: THREE.Vector3): void {
+    for (let i = 0; i < CAPACITY; i++) {
+      this.positions[i * 3] = (this.positions[i * 3] ?? 0) + by.x;
+      this.positions[i * 3 + 1] = (this.positions[i * 3 + 1] ?? 0) + by.y;
+      this.positions[i * 3 + 2] = (this.positions[i * 3 + 2] ?? 0) + by.z;
+    }
+  }
+
   update(seconds: number): void {
     const { positions, looks } = this;
     for (let i = 0; i < CAPACITY; i++) {

@@ -153,6 +153,10 @@ const fragmentShader = `
   }
 `;
 
+/** Far enough for one planet. */
+export const SHADOW_REACH = 8;
+const SHADOW_BIAS = 0.05;
+
 /** Background, sun and light, all driven by how much play time has passed. */
 export class Sky {
   readonly group = new THREE.Group();
@@ -171,6 +175,9 @@ export class Sky {
   private readonly sunLight = new THREE.DirectionalLight();
   private readonly ambient = new THREE.HemisphereLight();
   private midday: World['sky'] = ['#4db5e4', '#cdf0ea'];
+  private orbit = 0;
+  /** Shadows reach this far, compared to a single planet. */
+  private span = 1;
   private progress = 0;
 
   constructor(shadowSize: number) {
@@ -190,13 +197,13 @@ export class Sky {
     const { shadow } = this.sunLight;
     this.sunLight.castShadow = true;
     shadow.mapSize.set(shadowSize, shadowSize);
-    shadow.camera.left = -8;
-    shadow.camera.right = 8;
-    shadow.camera.top = 8;
-    shadow.camera.bottom = -8;
+    shadow.camera.left = -SHADOW_REACH;
+    shadow.camera.right = SHADOW_REACH;
+    shadow.camera.top = SHADOW_REACH;
+    shadow.camera.bottom = -SHADOW_REACH;
     shadow.camera.near = 4;
     shadow.camera.far = 34;
-    shadow.normalBias = 0.05;
+    shadow.normalBias = SHADOW_BIAS;
     shadow.radius = 1.5;
     this.group.add(backdrop, this.sunLight, this.sunLight.target, this.ambient);
   }
@@ -206,9 +213,18 @@ export class Sky {
   }
 
   setWorld(world: World): void {
-    this.midday = world.sky;
-    this.uniforms.space.value = world.stars ?? 0;
-    this.uniforms.aurora.value = world.scenery === 'snow' ? 1 : 0;
+    this.blendWorlds(world, world, 0);
+  }
+
+  /** The sky somewhere between two worlds. */
+  blendWorlds(from: World, to: World, share: number): void {
+    const color = (a: string, b: string): string =>
+      `#${new THREE.Color(a).lerp(new THREE.Color(b), share).getHexString()}`;
+    const mix = (value: (world: World) => number): number =>
+      THREE.MathUtils.lerp(value(from), value(to), share);
+    this.midday = [color(from.sky[0], to.sky[0]), color(from.sky[1], to.sky[1])];
+    this.uniforms.space.value = mix((world) => world.stars ?? 0);
+    this.uniforms.aurora.value = mix((world) => (world.scenery === 'snow' ? 1 : 0));
     this.setProgress(this.progress);
   }
 
@@ -216,10 +232,31 @@ export class Sky {
     this.uniforms.aspect.value = aspect;
   }
 
+  /** Points the light at `center`, with shadows as far as `reach`. */
+  light(center: THREE.Vector3, reach: number): void {
+    this.group.position.copy(center);
+    const span = reach / SHADOW_REACH;
+    if (Math.abs(span - this.span) < 0.0005) return;
+    this.span = span;
+    const { camera } = this.sunLight.shadow;
+    camera.left = -reach;
+    camera.right = reach;
+    camera.top = reach;
+    camera.bottom = -reach;
+    camera.near = 4 * span;
+    camera.far = 34 * span;
+    camera.updateProjectionMatrix();
+    this.sunLight.shadow.normalBias = SHADOW_BIAS * span;
+    this.placeSun();
+  }
+
   /** Light and stars go along with the camera, so no side of the planet lies in the dark. */
   update(seconds: number, orbit: number): void {
     this.uniforms.time.value += seconds;
-    this.uniforms.drift.value = orbit * 0.35;
+    // A full turn more or less is the same place, so the stars must not jump.
+    const turned = orbit - this.orbit;
+    this.uniforms.drift.value += Math.atan2(Math.sin(turned), Math.cos(turned)) * 0.35;
+    this.orbit = orbit;
     this.group.rotation.y = orbit;
   }
 
@@ -244,9 +281,14 @@ export class Sky {
 
     color(this.sunLight.color, from.sun, to.sun);
     this.sunLight.intensity = blend(from.sunPower, to.sunPower);
-    this.sunLight.position.set(-6 + 10 * progress, 15 - 3 * progress, 8);
+    this.placeSun();
     color(this.ambient.color, from.ambient, to.ambient);
     color(this.ambient.groundColor, from.ambientGround, to.ambientGround);
     this.ambient.intensity = blend(from.ambientPower, to.ambientPower);
+  }
+
+  private placeSun(): void {
+    const { progress } = this;
+    this.sunLight.position.set(-6 + 10 * progress, 15 - 3 * progress, 8).multiplyScalar(this.span);
   }
 }

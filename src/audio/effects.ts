@@ -61,7 +61,7 @@ export const EFFECTS = {
     });
     return finish(out);
   },
-  /** The balloon carries everyone to the next world. */
+  /** The train leaves for the next world. */
   whoosh: () => {
     const out = new Float32Array(Math.floor(SAMPLE_RATE * 1.5));
     const noise = createNoise(71);

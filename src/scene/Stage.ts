@@ -6,6 +6,7 @@ import { createReflections } from './shapes';
 const FIELD_OF_VIEW = 28;
 /** How steeply the camera looks down. */
 const ELEVATION = 0.62;
+/** Middle of the picture, seen from the middle of a planet. */
 const TARGET = new THREE.Vector3(0, 1.15, 0);
 /** Half the width and height of what must stay visible, in scene units. */
 const HALF_WIDTH = 4.75;
@@ -21,7 +22,7 @@ export const NOTHING_COVERED: Cover = { bottom: 0, right: 0 };
 /** Renderer, camera and the frame loop. */
 export class Stage {
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 120);
+  readonly camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 180);
   readonly facing = new THREE.Vector3();
   private readonly renderer: THREE.WebGLRenderer;
   private width = 1;
@@ -32,6 +33,9 @@ export class Stage {
   private view: View = WHOLE;
   /** How far the camera has walked around the planet, in radians. */
   private orbit = 0;
+  /** What the camera looks at, and how much further back than usual it stands. */
+  private readonly target = TARGET.clone();
+  private reach = 1;
   private readonly quality = new Quality();
   private last = 0;
   private running = false;
@@ -57,14 +61,14 @@ export class Stage {
   }
 
   get distance(): number {
-    return this.camera.position.distanceTo(TARGET);
+    return this.camera.position.distanceTo(this.target);
   }
 
   start(): void {
     if (this.running) return;
     this.running = true;
     this.last = performance.now();
-    this.renderer.setAnimationLoop((now) => this.frame(now));
+    this.renderer.setAnimationLoop((now) => this.draw(now));
   }
 
   /** Stops on the current picture. */
@@ -82,6 +86,28 @@ export class Stage {
     if (Math.abs(orbit - this.orbit) < 0.0002) return;
     this.orbit = orbit;
     this.aim();
+  }
+
+  /** Follows a trip: `center` takes the place of the middle of the planet. */
+  frame(center: THREE.Vector3, reach: number): void {
+    const target = center.clone().add(TARGET);
+    if (Math.abs(reach - this.reach) < 0.0002 && target.distanceTo(this.target) < 0.001) return;
+    this.target.copy(target);
+    this.reach = reach;
+    this.aim();
+  }
+
+  /** How far back the camera must stand to show two planets this far apart. */
+  viewFor(offset: THREE.Vector3): number {
+    const aspect = this.width / this.height;
+    const across = Math.abs(offset.x) / 2 + HALF_WIDTH;
+    const up = offset.y * Math.cos(ELEVATION) - offset.z * Math.sin(ELEVATION);
+    const usual = Math.max(HALF_WIDTH / aspect, HALF_HEIGHT);
+    return Math.max(1, across / aspect / usual, (Math.abs(up) / 2 + HALF_HEIGHT) / usual);
+  }
+
+  get aspect(): number {
+    return this.width / this.height;
   }
 
   /** Shows a part of the picture in full sharpness. */
@@ -132,7 +158,7 @@ export class Stage {
     return { width: this.width, height: this.height };
   }
 
-  private frame(now: number): void {
+  private draw(now: number): void {
     const elapsed = now - this.last;
     this.last = now;
     // A long gap means the page was away; carry on as if nothing happened.
@@ -170,9 +196,9 @@ export class Stage {
         Math.sin(ELEVATION),
         Math.cos(this.orbit) * Math.cos(ELEVATION),
       )
-      .multiplyScalar(distance + 4)
-      .add(TARGET);
-    camera.lookAt(TARGET);
+      .multiplyScalar(distance * this.reach + 4)
+      .add(this.target);
+    camera.lookAt(this.target);
     camera.aspect = aspect;
     // On a tall screen the planet sits a little below the middle and leaves room for the sky.
     const spare = Math.max(0, 1 - (HALF_HEIGHT / HALF_WIDTH) * aspect);
@@ -186,6 +212,6 @@ export class Stage {
     camera.updateMatrixWorld();
     const pixels = (height * this.renderer.getPixelRatio() * zoom) / (2 * tan);
     this.onAim(aspect, pixels);
-    this.facing.copy(camera.position).sub(TARGET).setY(0).normalize();
+    this.facing.copy(camera.position).sub(this.target).setY(0).normalize();
   }
 }

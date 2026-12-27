@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SEAT_COUNT } from '../world/worlds';
-import { orient, spotAt, stationAngle, TRACK_RADIUS, uprightAt } from './ground';
+import { orient, stationAngle, uprightAt } from './ground';
+import { circleAt, type Route } from './route';
 import { ShapeBuilder, toyMesh } from './shapes';
 
 /** How much larger than modelled the train is drawn. */
@@ -34,6 +35,8 @@ export class Train {
   readonly group = new THREE.Group();
   /** Position of the locomotive around the planet. */
   angle = -0.9;
+  /** Set while the track leads on to another planet. */
+  route: Route | null = null;
   private readonly engine: Car;
   private readonly wagons: Car[];
   private readonly lamp: THREE.Mesh;
@@ -50,6 +53,11 @@ export class Train {
     );
     this.lamp.position.set(0, 0.78, 0.86);
     this.engine.group.add(this.lamp);
+  }
+
+  /** Position of the last wagon. */
+  get tail(): number {
+    return this.angle - this.wagons.length * SPACING;
   }
 
   update(seconds: number, speed: number, beat: number): void {
@@ -106,8 +114,7 @@ export class Train {
   }
 
   private place(car: Car, angle: number, seconds: number, speed: number, beat: number): void {
-    const { position, normal } = spotAt(angle, TRACK_RADIUS);
-    const forward = new THREE.Vector3(Math.cos(angle), 0, -Math.sin(angle));
+    const { position, normal, forward } = this.route?.at(angle) ?? circleAt(angle);
     car.jolt = Math.max(0, car.jolt - seconds * 2.6);
     car.pulse = THREE.MathUtils.damp(car.pulse, 0, 10, seconds);
     const bounce = Math.abs(Math.sin(beat * Math.PI)) * 0.045 + Math.sin(car.jolt * Math.PI) * 0.34;

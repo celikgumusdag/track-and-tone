@@ -8,13 +8,12 @@ export interface World {
   path: string;
   /** Sky at midday, top and bottom. */
   sky: readonly [top: string, bottom: string];
-  balloon: readonly [string, string];
   scenery: SongId;
   /** 1 where stars shine also by day. */
   stars?: number;
 }
 
-/** The order in which the balloon visits them. */
+/** The order in which the train visits them. */
 export const WORLDS: readonly World[] = [
   {
     id: 'meadow',
@@ -22,7 +21,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#4fa556',
     path: '#d9b27c',
     sky: ['#4db5e4', '#cdf0ea'],
-    balloon: ['#e5412d', '#ffd75e'],
     scenery: 'meadow',
   },
   {
@@ -31,7 +29,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#d98f3e',
     path: '#c9774a',
     sky: ['#35b6c9', '#ffe3a6'],
-    balloon: ['#f28a1f', '#7a3fa0'],
     scenery: 'savanna',
   },
   {
@@ -40,7 +37,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#b3cfee',
     path: '#c4b2d6',
     sky: ['#6f9fe8', '#e3ecff'],
-    balloon: ['#3f7fd9', '#ffffff'],
     scenery: 'snow',
   },
   {
@@ -49,7 +45,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#2fb7c4',
     path: '#e79a6f',
     sky: ['#22b5d8', '#c8f7ee'],
-    balloon: ['#14a89c', '#ff8fb1'],
     scenery: 'beach',
   },
   {
@@ -58,7 +53,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#d99a55',
     path: '#b9774a',
     sky: ['#4ea6e8', '#ffd9a0'],
-    balloon: ['#c9523a', '#f7e3b0'],
     scenery: 'desert',
   },
   {
@@ -67,7 +61,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#24733f',
     path: '#a9825a',
     sky: ['#3fc0b8', '#d7f5c0'],
-    balloon: ['#2e8b57', '#ffd23f'],
     scenery: 'jungle',
   },
   {
@@ -76,7 +69,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#c98f4e',
     path: '#d9b27c',
     sky: ['#6cc0f0', '#fff0c8'],
-    balloon: ['#c9342f', '#ffffff'],
     scenery: 'farm',
   },
   {
@@ -85,7 +77,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#5c5690',
     path: '#4a447a',
     sky: ['#141a4a', '#4b3f8f'],
-    balloon: ['#5f6ee0', '#c9f0ff'],
     scenery: 'space',
     stars: 1,
   },
@@ -95,7 +86,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#1f8fb8',
     path: '#e59a8f',
     sky: ['#0f6fae', '#63d3d8'],
-    balloon: ['#ff7f6a', '#ffe0a8'],
     scenery: 'ocean',
   },
   {
@@ -104,7 +94,6 @@ export const WORLDS: readonly World[] = [
     groundShade: '#a86a44',
     path: '#8a6a5a',
     sky: ['#f08a5d', '#ffe0a0'],
-    balloon: ['#8f4ad6', '#7fe06b'],
     scenery: 'dino',
   },
 ];

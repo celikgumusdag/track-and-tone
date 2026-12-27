@@ -1,7 +1,6 @@
 import { expect } from '@playwright/test';
 import {
   boardNext,
-  flyOn,
   freezeTime,
   inspect,
   rideAround,
@@ -10,6 +9,7 @@ import {
   startRide,
   tapAnimal,
   test,
+  travelOn,
   typeAnswer,
   unlock,
 } from './helpers';
@@ -101,7 +101,7 @@ test('a world shows one thing to do at a time', async ({ page }) => {
   expect(second?.behind).toBe(false);
 });
 
-test('a full train gives a concert, and the balloon flies to an empty new world', async ({
+test('a full train gives a concert, and the train takes everyone to a new world', async ({
   page,
 }) => {
   await freezeTime(page);
@@ -110,8 +110,35 @@ test('a full train gives a concert, and the balloon flies to an empty new world'
   expect(new Set(riders).size).toBe(5);
   expect((await inspect(page)).riders).toEqual(riders);
 
-  await flyOn(page);
-  expect(await inspect(page)).toMatchObject({ world: 'savanna', step: 'board', riders: [] });
+  // On the way everybody stays on board; at the first station the train empties.
+  await page.locator('#whistle').tap();
+  await page.clock.runFor(2_000);
+  expect(await inspect(page)).toMatchObject({ world: 'meadow', step: 'travel', riders });
+  await expect(page.locator('#whistle')).toBeHidden();
+  await runUntil(page, 'arrive');
+  expect(await inspect(page)).toMatchObject({ world: 'savanna', riders });
+  await runUntil(page, 'board');
+  await page.clock.runFor(1_500);
+  const there = await inspect(page);
+  expect(there).toMatchObject({ world: 'savanna', step: 'board', riders: [], orbit: 0 });
+  expect(there.waiting).toHaveLength(1);
+});
+
+test('a ride that ends between two worlds starts again in the meadow', async ({ page }) => {
+  await freezeTime(page);
+  await startRide(page, 3);
+  await rideAround(page);
+  await page.locator('#whistle').tap();
+  await runUntil(page, 'travel');
+  await page.clock.runFor(3_000);
+  await page.clock.fastForward(180_000);
+  await expect(screen(page)).toHaveAttribute('data-screen', 'locked');
+  await page.getByRole('button', { name: 'For parents' }).tap();
+  await startRide(page);
+  await page.clock.runFor(2_000);
+  const { waiting, ...again } = await inspect(page);
+  expect(again).toMatchObject({ world: 'meadow', step: 'board', riders: [] });
+  expect(waiting).toHaveLength(1);
 });
 
 test('the game locks at the exact end and only a parent can start again', async ({ page }) => {
@@ -129,7 +156,6 @@ test('the game locks at the exact end and only a parent can start again', async 
   const frozen = await inspect(page);
   expect(frozen.mode).toBe('frozen');
   for (const { x, y, behind } of frozen.waiting) if (!behind) await page.touchscreen.tap(x, y);
-  await page.touchscreen.tap(frozen.balloon.x, frozen.balloon.y);
   await page.clock.runFor(500);
   expect(await inspect(page)).toEqual(frozen);
 
@@ -184,7 +210,7 @@ test('every world is guided the same way', async ({ page }) => {
   await freezeTime(page);
   await startRide(page, 15);
   const meadow = await rideAround(page);
-  await flyOn(page);
+  await travelOn(page);
   const start = await inspect(page);
   expect(start).toMatchObject({ world: 'savanna', step: 'board', hinting: true, riders: [] });
   expect(start.waiting).toHaveLength(1);
@@ -193,7 +219,7 @@ test('every world is guided the same way', async ({ page }) => {
   const savanna = await rideAround(page);
   expect(new Set(savanna).size).toBe(5);
   expect(savanna).not.toEqual(meadow);
-  await flyOn(page);
+  await travelOn(page);
   expect(await inspect(page)).toMatchObject({ world: 'snow', step: 'board' });
 });
 
