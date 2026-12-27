@@ -1,9 +1,12 @@
 import { expect } from '@playwright/test';
 import {
+  boardNext,
+  flyOn,
   freezeTime,
   inspect,
+  rideAround,
+  runUntil,
   screen,
-  settle,
   startRide,
   tapAnimal,
   test,
@@ -66,18 +69,49 @@ test('the sound buttons are equally wide and on one line', async ({ page }) => {
   expect(new Set(boxes.map((box) => Math.round(box?.y ?? 0))).size).toBe(1);
 });
 
-test('animals get on and off, and the balloon changes the world', async ({ page }) => {
-  await page.goto('/');
-  await startRide(page);
-  const first = await tapAnimal(page);
-  await expect.poll(async () => (await inspect(page)).riders).toContain(first);
+test('the first world shows one thing to do at a time', async ({ page }) => {
+  await freezeTime(page);
+  await startRide(page, 10);
+  await page.clock.runFor(2_000);
+  const start = await inspect(page);
+  expect(start).toMatchObject({ world: 'meadow', step: 'board', hinting: true, riders: [] });
+  expect(start.waiting).toHaveLength(1);
+  const whistle = page.locator('#whistle');
+  await expect(whistle).toBeHidden();
 
-  const before = (await inspect(page)).world;
-  const { balloon } = await inspect(page);
-  await page.touchscreen.tap(balloon.x, balloon.y);
-  await expect.poll(async () => (await inspect(page)).world, { timeout: 30_000 }).not.toBe(before);
-  // Everyone got off: the new world starts with an empty train.
-  expect((await inspect(page)).riders).toEqual([]);
+  // A touch in the wrong place changes nothing, and the circle stays.
+  await page.touchscreen.tap(206, 130);
+  await page.clock.runFor(500);
+  expect(await inspect(page)).toMatchObject({ step: 'board', hinting: true, riders: [] });
+
+  const first = await boardNext(page);
+  await runUntil(page, 'whistle');
+  await page.clock.runFor(100);
+  expect((await inspect(page)).riders).toEqual([first]);
+  await expect(whistle).toBeVisible();
+
+  // The train leaves, stops by itself, and somebody new waits there.
+  await whistle.tap();
+  await page.clock.runFor(100);
+  expect(await inspect(page)).toMatchObject({ step: 'ride', hinting: false });
+  await expect(whistle).toBeHidden();
+  await runUntil(page, 'board');
+  const [second] = (await inspect(page)).waiting;
+  expect(second?.id).not.toBe(first);
+  expect(second?.behind).toBe(false);
+});
+
+test('a full train gives a concert, and the balloon flies to an empty new world', async ({
+  page,
+}) => {
+  await freezeTime(page);
+  await startRide(page, 10);
+  const riders = await rideAround(page);
+  expect(new Set(riders).size).toBe(5);
+  expect((await inspect(page)).riders).toEqual(riders);
+
+  await flyOn(page);
+  expect(await inspect(page)).toMatchObject({ world: 'savanna', step: null, riders: [] });
 });
 
 test('the game locks at the exact end and only a parent can start again', async ({ page }) => {
@@ -146,31 +180,30 @@ test('a ride shows no words to the child', async ({ page }) => {
   expect((await page.locator('body').innerText()).trim()).toBe('');
 });
 
-test('three quiet seconds bring a flashing circle, a touch removes it', async ({ page }) => {
+test('further on, a flashing circle comes after three quiet seconds', async ({ page }) => {
   await freezeTime(page);
-  await startRide(page);
-  await page.clock.runFor(2_500);
+  await startRide(page, 10);
+  await rideAround(page);
+  await flyOn(page);
+  // The sky, far from everyone.
+  await page.touchscreen.tap(150, 150);
+  await page.clock.runFor(100);
+  expect((await inspect(page)).hinting).toBe(false);
+  await page.clock.runFor(3_500);
+  expect((await inspect(page)).hinting).toBe(true);
+
+  // Taps beside the animals still bring one on board, and remove the circle.
+  await page.touchscreen.tap(206, 130);
   expect((await inspect(page)).hinting).toBe(false);
   await page.clock.runFor(1_000);
-  expect((await inspect(page)).hinting).toBe(true);
-  await page.touchscreen.tap(206, 300);
-  expect((await inspect(page)).hinting).toBe(false);
-});
-
-test('taps beside the animals still bring one on board', async ({ page }) => {
-  await page.goto('/');
-  await startRide(page);
-  await settle(page);
-  // The sky, far from everyone.
-  await page.touchscreen.tap(206, 130);
-  await page.touchscreen.tap(150, 150);
-  await expect.poll(async () => (await inspect(page)).riders.length).toBe(1);
+  expect((await inspect(page)).riders).toHaveLength(1);
 });
 
 test('swiping turns the planet to the animals on the far side', async ({ page }) => {
-  await page.goto('/');
-  await startRide(page);
-  await settle(page);
+  await freezeTime(page);
+  await startRide(page, 10);
+  await rideAround(page);
+  await flyOn(page);
   const hidden = (await inspect(page)).waiting.filter(({ behind }) => behind).map(({ id }) => id);
   expect(hidden).toHaveLength(3);
 
@@ -186,9 +219,10 @@ test('swiping turns the planet to the animals on the far side', async ({ page })
     for (let x = 380; x >= 10; x -= 10) send('pointermove', x);
     send('pointerup', 10);
   });
-  const facing = async () =>
-    (await inspect(page)).waiting.filter(({ id, behind }) => hidden.includes(id) && !behind).length;
-  await expect.poll(facing, { timeout: 20_000 }).toBeGreaterThan(1);
+  await page.clock.runFor(1_500);
+  const { waiting } = await inspect(page);
+  const facing = waiting.filter(({ id, behind }) => hidden.includes(id) && !behind);
+  expect(facing.length).toBeGreaterThan(1);
   // A swipe is not a tap: nobody got on.
   expect((await inspect(page)).riders).toEqual([]);
 });

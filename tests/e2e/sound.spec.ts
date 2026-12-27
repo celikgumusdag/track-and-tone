@@ -31,7 +31,6 @@ test('music plays during a ride and stops at the lock', async ({ page }) => {
   await page.goto('/');
   await startRide(page, 1);
   await tapAnimal(page);
-  await tapAnimal(page);
   await expect.poll(() => loudness(page), { timeout: 20_000 }).toBeGreaterThan(0.02);
 
   // Both clocks jump to the last seconds, so nobody waits out the whole minute.

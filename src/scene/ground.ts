@@ -73,3 +73,14 @@ export const WAITING_SPOTS = [
   { angle: Math.PI, distance: 5.45 },
   { angle: Math.PI + 0.68, distance: 5.35 },
 ] as const;
+
+export type WaitingSpot = (typeof WAITING_SPOTS)[number];
+
+/** Where the train stops on a guided ride, once around the planet. */
+export const STATIONS = [1, 7, 8, 10, 6] as const;
+
+/** Angle of a station, growing from stop to stop so the train never has to turn back. */
+export function stationAngle(stop: number): number {
+  const angle = WAITING_SPOTS[STATIONS[stop] ?? STATIONS[0]].angle;
+  return angle < 0 ? angle + Math.PI * 2 : angle;
+}

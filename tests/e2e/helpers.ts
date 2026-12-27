@@ -42,6 +42,7 @@ interface Inspection {
   zoom: number;
   orbit: number;
   hinting: boolean;
+  step: 'board' | 'whistle' | 'ride' | 'concert' | 'balloon' | null;
 }
 
 export const inspect = (page: Page): Promise<Inspection> =>
@@ -97,10 +98,7 @@ export async function settle(page: Page): Promise<void> {
     .toBeLessThan(2);
 }
 
-/**
- * Taps the first waiting animal on the screen and returns its name. The world is
- * picked at random, and in some of them the first animal stands past the edge.
- */
+/** Taps the first waiting animal on the screen and returns its name. */
 export async function tapAnimal(page: Page): Promise<string> {
   await settle(page);
   const { waiting } = await inspect(page);
@@ -109,4 +107,46 @@ export async function tapAnimal(page: Page): Promise<string> {
   if (!animal) throw new Error('No animal is waiting');
   await page.touchscreen.tap(animal.x, animal.y);
   return animal.id;
+}
+
+/** Lets the stopped clock run until the guided ride reaches a step. */
+export async function runUntil(page: Page, step: Inspection['step']): Promise<void> {
+  for (let i = 0; i < 60; i++) {
+    if ((await inspect(page)).step === step) return;
+    await page.clock.runFor(500);
+  }
+  throw new Error(`The ride never came to: ${step}`);
+}
+
+/** Taps whoever waits at the station, on a stopped clock. */
+export async function boardNext(page: Page): Promise<string> {
+  await page.clock.runFor(1_000);
+  const [animal] = (await inspect(page)).waiting;
+  if (!animal) throw new Error('No animal is waiting');
+  await page.touchscreen.tap(animal.x, animal.y);
+  await page.clock.runFor(1_000);
+  return animal.id;
+}
+
+/** Plays the guided world to its end, up to the balloon. */
+export async function rideAround(page: Page): Promise<string[]> {
+  const riders: string[] = [];
+  await page.clock.runFor(2_000);
+  for (let stop = 0; stop < 5; stop++) {
+    riders.push(await boardNext(page));
+    if (stop === 4) break;
+    await runUntil(page, 'whistle');
+    await page.locator('#whistle').tap();
+    await runUntil(page, 'board');
+  }
+  await runUntil(page, 'balloon');
+  return riders;
+}
+
+/** Flies on to the second world, where the child plays freely. */
+export async function flyOn(page: Page): Promise<void> {
+  await page.clock.runFor(500);
+  const { balloon } = await inspect(page);
+  await page.touchscreen.tap(balloon.x, balloon.y);
+  await page.clock.runFor(4_000);
 }

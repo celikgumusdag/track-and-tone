@@ -5,7 +5,7 @@ import { AnimalActor, type Pose } from '../scene/AnimalActor';
 import { Balloon } from '../scene/Balloon';
 import { Clouds } from '../scene/Clouds';
 import { Flyers } from '../scene/Flyers';
-import { WAITING_SPOTS } from '../scene/ground';
+import { STATIONS, stationAngle, WAITING_SPOTS } from '../scene/ground';
 import { HintCircle } from '../scene/HintCircle';
 import { Particles } from '../scene/Particles';
 import { Planet, standingSpot } from '../scene/Planet';
@@ -14,10 +14,12 @@ import { Sky } from '../scene/Sky';
 import { Sprouts } from '../scene/Sprouts';
 import { type Cover, NOTHING_COVERED, Stage } from '../scene/Stage';
 import { sceneTime } from '../scene/shapes';
-import { Train } from '../scene/Train';
+import { parkedAngle, Train } from '../scene/Train';
+import type { WhistleButton } from '../ui/WhistleButton';
 import { ALL_ANIMALS, type Animal, ROSTERS } from '../world/animals';
 import { nextSkin, PLAIN } from '../world/skins';
 import { SEAT_COUNT, WORLDS, type World } from '../world/worlds';
+import { Guide, type GuideStep } from './Guide';
 import { PinchView } from './PinchView';
 import { Seats } from './Seats';
 import { Spin } from './Spin';
@@ -58,6 +60,15 @@ const SWIPE_DISTANCE = 16;
 /** Animals from other worlds who wait behind the planet. */
 const GUESTS = 3;
 
+/** Who gets on in the guided world: one animal for each part of the band. */
+const PASSENGERS = ['bear', 'sheep', 'frog', 'robin', 'rabbit'] as const;
+/** Radians per second between two stations. */
+const RIDE_SPEED = 0.62;
+/** Seconds between two jumps of the animal whose turn it is. */
+const WAVE_EVERY = 2.6;
+/** Seconds between two calls to a child who has not touched anything. */
+const CALL_EVERY = 5;
+
 type Mode = 'attract' | 'play' | 'frozen';
 
 /** The toy itself: animals, train and planet, and what happens when they are touched. */
@@ -95,11 +106,16 @@ export class Game {
   private nextWeather = 0;
   private travel: { progress: number; swapped: boolean } | null = null;
   private speed = TRAIN_SPEED;
+  /** Set in the first world, where the game shows step by step what to do. */
+  private guide: Guide | null = null;
+  private nextWave = 0;
+  private nextCall = 0;
 
   constructor(
     canvas: HTMLCanvasElement,
     private readonly audio: AudioEngine,
     private readonly orchestra: Orchestra,
+    private readonly whistleButton: WhistleButton,
   ) {
     this.sky = new Sky(Math.min(window.screen.width, window.screen.height) > 700 ? 4096 : 3072);
     this.stage = new Stage(
@@ -120,7 +136,7 @@ export class Game {
       this.sprouts.mesh,
       this.balloon.group,
       this.particles.points,
-      this.hint.mesh,
+      this.hint.group,
     );
     this.stage.resize();
     this.showWorld(0);
@@ -137,6 +153,8 @@ export class Game {
     this.fingers.clear();
     this.setProgress(0);
     this.stage.cover(cover);
+    if (this.guide) this.showWorld(this.worldIndex);
+    this.whistleButton.show(false);
     if (this.seats.riders.length === 0) {
       // Not the first ones: they wait in front, where an empty platform would show.
       for (const animal of ROSTERS[this.world.id].slice(-3)) this.seatAtOnce(animal);
@@ -165,7 +183,8 @@ export class Game {
     this.planet.group.scale.setScalar(1);
     this.planet.group.rotation.y = 0;
     this.seats.clear();
-    this.showWorld(Math.floor(Math.random() * WORLDS.length));
+    // Always the same world first, so the start is easy to recognize.
+    this.showWorld(0, true);
     this.setProgress(0);
     this.stage.cover(NOTHING_COVERED);
     this.stage.start();
@@ -237,7 +256,8 @@ export class Game {
     if (finger.start.distanceTo(new THREE.Vector2(x, y)) < SWIPE_DISTANCE) return;
     finger.tap = null;
     this.noticeTouch();
-    this.spin.drag((x - finger.at.x) / width / this.pinch.view.zoom);
+    // On a guided ride the camera follows the train and nobody gets lost behind the planet.
+    if (!this.guide) this.spin.drag((x - finger.at.x) / width / this.pinch.view.zoom);
     finger.at.set(x, y);
     this.leaveTrail(x, y);
   }
@@ -252,6 +272,15 @@ export class Game {
     finger.tap?.run();
   }
 
+  /** The big button, or a touch on the engine when it is time to leave. */
+  blowWhistle(): void {
+    if (this.mode !== 'play' || !this.guide?.whistle()) return;
+    this.noticeTouch();
+    this.whistle();
+    const next = this.passenger(this.guide.stop + 1);
+    if (next) this.popUp(next);
+  }
+
   /** What is on the planet right now, for tests and for tuning. */
   inspect(): {
     mode: Mode;
@@ -262,6 +291,7 @@ export class Game {
     zoom: number;
     orbit: number;
     hinting: boolean;
+    step: GuideStep | null;
   } {
     const spot = (point: THREE.Vector3) => {
       const { x, y } = this.stage.toScreen(point);
@@ -282,6 +312,7 @@ export class Game {
       zoom: this.pinch.view.zoom,
       orbit: this.spin.angle,
       hinting: this.hint.visible,
+      step: this.guide?.step ?? null,
     };
   }
 
@@ -297,7 +328,9 @@ export class Game {
 
   private noticeTouch(): void {
     this.idle = 0;
-    this.hint.hide();
+    this.nextCall = HINT_AFTER;
+    // On a guided ride the circle stays until its step is done.
+    if (!this.guide) this.hint.hide();
   }
 
   private touch(touching: Finger): void {
@@ -309,7 +342,9 @@ export class Game {
     };
 
     const targets: { distance: number; run: () => void }[] = [];
-    if (!this.travel) {
+    if (this.guide && !this.travel) {
+      targets.push(...this.guidedTargets(this.guide, reach));
+    } else if (!this.travel) {
       for (const actor of this.actors.values()) {
         if (actor.hopping || this.justLanded(actor)) continue;
         targets.push({ distance: reach(actor.center(), 1.3), run: () => this.toggle(actor) });
@@ -336,8 +371,41 @@ export class Game {
       return;
     }
     this.paint(x, y, 9);
+    if (this.guide) {
+      this.hint.bump();
+      return;
+    }
     this.misses++;
     if (this.misses >= MISSES_UNTIL_HELP) this.callNearest(finger);
+  }
+
+  /** The next step reacts from far away; whoever is on board only says hello. */
+  private guidedTargets(
+    guide: Guide,
+    reach: (point: THREE.Vector3, units: number) => number,
+  ): { distance: number; run: () => void }[] {
+    const targets = this.seats.riders.flatMap((id) => {
+      const actor = this.actors.get(id);
+      if (!actor || actor.hopping) return [];
+      const run = () => {
+        this.greet(actor);
+        actor.callAttention();
+        this.hint.bump();
+      };
+      return [{ distance: reach(actor.center(), 1), run }];
+    });
+    const next = this.nextPassenger();
+    if (next) targets.push({ distance: reach(next.center(), 1.9), run: () => this.getOn(next) });
+    if (guide.step === 'whistle') {
+      const distance = reach(this.train.enginePosition(), 1.15);
+      targets.push({ distance, run: () => this.blowWhistle() });
+    }
+    if (guide.step === 'balloon') {
+      const size = this.balloon.group.scale.x;
+      const distance = reach(this.balloon.center(), 1.9 * size);
+      targets.push({ distance, run: () => this.startTravel() });
+    }
+    return targets;
   }
 
   /** Helps fingers that keep landing beside the animals. */
@@ -424,6 +492,9 @@ export class Game {
           size: 0.55,
         });
         this.updatePlayers(actor.id);
+        this.guide?.boarded();
+        this.idle = 0;
+        this.nextCall = HINT_AFTER;
         if (this.seats.full) this.startParade();
       },
     });
@@ -601,7 +672,9 @@ export class Game {
       });
       // In case a tap that was already under way put someone back on.
       this.seats.clear();
-      this.showWorld((this.worldIndex + 1) % WORLDS.length);
+      if (this.guide) this.spin.reset();
+      const next = (this.worldIndex + 1) % WORLDS.length;
+      this.showWorld(next, next === 0);
       this.orchestra.start();
     }
     if (t >= 1) {
@@ -611,10 +684,11 @@ export class Game {
   }
 
   /** Builds a world around whoever is on the train; nobody is, after a balloon trip. */
-  private showWorld(index: number): void {
+  private showWorld(index: number, guided = false): void {
     this.worldIndex = index;
+    this.guide = guided ? new Guide(STATIONS.length) : null;
     const { world } = this;
-    this.planet.setWorld(world);
+    this.planet.setWorld(world, guided ? STATIONS.map((spot) => WAITING_SPOTS[spot]) : undefined);
     this.sprouts.setWorld(world);
     this.flyers.setWorld(world);
     this.sprouts.mesh.scale.setScalar(1);
@@ -625,6 +699,10 @@ export class Game {
     for (const actor of [...this.actors.values()]) {
       if (!riders.has(actor.id)) this.remove(actor);
     }
+    if (guided) {
+      this.prepareStations();
+      return;
+    }
     this.assignSpots();
     for (const animal of ALL_ANIMALS) {
       const home = this.homeSpot(animal);
@@ -632,6 +710,137 @@ export class Game {
     }
     this.orchestra.load(world.id, this.onStage());
     this.updatePlayers();
+  }
+
+  // The guided ride
+
+  /** The train stands at the first station, where one animal waits. */
+  private prepareStations(): void {
+    this.spots.clear();
+    PASSENGERS.forEach((id, stop) => {
+      this.spots.set(id, STATIONS[stop] ?? 0);
+    });
+    this.spin.reset();
+    this.train.angle = parkedAngle(0);
+    this.speed = 0;
+    this.nextWave = 0;
+    this.nextCall = HINT_AFTER;
+    const first = this.passenger(0);
+    const home = first && this.homeSpot(first);
+    if (home) this.add(first, home);
+    this.orchestra.load(
+      this.world.id,
+      PASSENGERS.flatMap((_, stop) => this.passenger(stop) ?? []),
+    );
+    this.updatePlayers();
+  }
+
+  private passenger(stop: number): Animal | undefined {
+    return ALL_ANIMALS.find((animal) => animal.id === PASSENGERS[stop]);
+  }
+
+  /** The animal whose turn it is, until it jumps on. */
+  private nextPassenger(): AnimalActor | null {
+    if (this.guide?.step !== 'board') return null;
+    const actor = this.actors.get(PASSENGERS[this.guide.stop] ?? '');
+    return actor && this.seats.indexOf(actor.id) < 0 ? actor : null;
+  }
+
+  /** Jumps out of the ground at the next station while the train is on its way. */
+  private popUp(animal: Animal): void {
+    const home = this.homeSpot(animal);
+    if (!home) return;
+    const actor = this.add(animal, () => ({ ...home(), scale: 0.01 }));
+    actor.update(0, this.time, 0, this.stage.facing, 0);
+    actor.hopTo(home, { onLand: () => undefined });
+  }
+
+  /** Drives to the next station with the camera alongside, and stops there by itself. */
+  private drive(guide: Guide, seconds: number): number {
+    const ease = (to: number, rate: number) => THREE.MathUtils.damp(this.speed, to, rate, seconds);
+    if (guide.step === 'concert') return ease(PARADE_SPEED, 2);
+    if (guide.step === 'balloon') return ease(TRAIN_SPEED, 2);
+    if (guide.step !== 'ride') return 0;
+
+    const from = parkedAngle(guide.stop);
+    const to = parkedAngle(guide.stop + 1);
+    const left = to - this.train.angle;
+    const speed = ease(Math.min(RIDE_SPEED, 0.05 + left * 1.3), 4);
+    const arrived = left <= speed * seconds;
+    const share = arrived ? 1 : THREE.MathUtils.smoothstep(1 - left / (to - from), 0, 1);
+    this.spin.angle = THREE.MathUtils.lerp(
+      stationAngle(guide.stop),
+      stationAngle(guide.stop + 1),
+      share,
+    );
+    if (!arrived) return speed;
+    this.train.angle = to;
+    this.train.joltEngine();
+    this.audio.playEffect('land', { gain: 0.3 });
+    guide.arrived();
+    this.idle = 0;
+    this.nextWave = 0;
+    this.nextCall = HINT_AFTER;
+    return 0;
+  }
+
+  /** Keeps the circle on the one thing to do now, and calls louder when nothing happens. */
+  private updateGuide(guide: Guide, seconds: number): void {
+    if (guide.step === 'concert' && this.parade <= 0) {
+      guide.concertOver();
+      this.idle = 0;
+      this.balloon.callAttention();
+    }
+    this.idle += seconds;
+    if (this.idle > ZOOM_BACK_AFTER) this.pinch.relax(1 - Math.exp(-2.2 * seconds));
+    this.whistleButton.show(guide.step === 'whistle');
+    this.hint.insist(this.idle > HINT_AFTER);
+
+    const passenger = this.nextPassenger();
+    if (this.travel) {
+      this.hint.hide();
+    } else if (passenger) {
+      this.hint.pointAt(
+        () => ({ center: passenger.center(), size: passenger.group.scale.y * 2.1 }),
+        true,
+      );
+    } else if (guide.step === 'whistle') {
+      this.hint.pointAt(() => this.whistleSpot(), true);
+    } else if (guide.step === 'balloon') {
+      this.hint.pointAt(
+        () => ({ center: this.balloon.center(), size: this.balloon.group.scale.x * 2.4 }),
+        true,
+      );
+    } else {
+      this.hint.hide();
+    }
+
+    this.nextWave -= seconds;
+    if (passenger && this.nextWave <= 0) {
+      this.nextWave = WAVE_EVERY;
+      passenger.callAttention();
+    }
+    if (this.idle < this.nextCall || this.travel) return;
+    this.nextCall = this.idle + CALL_EVERY;
+    if (passenger) {
+      const pan = this.pan(passenger.center());
+      this.audio.playCall(passenger.id, passenger.animal.call, pan);
+    } else if (guide.step === 'whistle') {
+      this.audio.playEffect('twinkle', { gain: 0.16 });
+      this.train.joltEngine();
+    } else if (guide.step === 'balloon') {
+      this.audio.playEffect('twinkle', { gain: 0.16 });
+      this.balloon.callAttention();
+    }
+  }
+
+  /** The place in the scene behind the whistle button. */
+  private whistleSpot(): { center: THREE.Vector3; size: number } {
+    const { x, y, radius } = this.whistleButton.spot();
+    const { width, height } = this.stage.size;
+    const center = this.stage.pointAt(x / width, y / height, this.stage.distance - 4);
+    // The ring itself is drawn at 0.68 of the size.
+    return { center, size: (radius * 1.22) / 0.68 / this.stage.unitAt(center) };
   }
 
   // Animals
@@ -706,8 +915,9 @@ export class Game {
     const playing = this.mode === 'play';
     const beat = playing ? this.orchestra.beatPosition : time * 1.5;
     if (playing) {
-      this.updateHints(seconds);
       this.updateParade(seconds);
+      if (this.guide) this.updateGuide(this.guide, seconds);
+      else this.updateHints(seconds);
       this.updateTravel(seconds);
       this.showBeats();
       this.stage.look(this.pinch.view);
@@ -716,11 +926,14 @@ export class Game {
       this.spin.angle += seconds * 0.12;
     }
     this.spin.update(seconds);
+    if (playing && this.guide) {
+      this.speed = this.drive(this.guide, seconds);
+    } else {
+      const wanted = this.parade > 0 ? PARADE_SPEED : TRAIN_SPEED;
+      this.speed = THREE.MathUtils.damp(this.speed, wanted, 2, seconds);
+    }
     const orbit = this.spin.angle;
     this.stage.turnTo(orbit);
-
-    const wanted = this.parade > 0 ? PARADE_SPEED : TRAIN_SPEED;
-    this.speed = THREE.MathUtils.damp(this.speed, wanted, 2, seconds);
     this.train.update(seconds, this.speed, beat);
     this.updateSteam(seconds);
     this.updateWeather(seconds);
@@ -748,7 +961,8 @@ export class Game {
     );
     const wantedPixels = Math.min(104, Math.min(width, height) * 0.23);
     const size = wantedPixels / 2.1 / this.stage.unitAt(anchor);
-    this.balloon.group.visible = this.mode !== 'attract';
+    this.balloon.group.visible =
+      this.mode !== 'attract' && (!this.guide || this.guide.step === 'balloon');
     this.balloon.update(seconds, time, anchor, size);
   }
 
@@ -776,6 +990,7 @@ export class Game {
   /** After three quiet seconds a flashing circle shows what to touch, until something is touched. */
   private updateHints(seconds: number): void {
     this.idle += seconds;
+    this.hint.insist(false);
     if (this.idle > ZOOM_BACK_AFTER) this.pinch.relax(1 - Math.exp(-2.2 * seconds));
     if (this.travel) {
       this.hint.hide();

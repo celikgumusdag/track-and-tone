@@ -5,7 +5,7 @@ import { element } from './dom';
 type Reason = Extract<Screen, { name: 'gate' }>['reason'];
 
 const WORDING: Record<Reason, { title: string; text: string }> = {
-  welcome: { title: 'Parents always has the control', text: 'Solve this to set up the ride.' },
+  welcome: { title: 'Parents are always in control', text: 'Solve this to set up the ride.' },
   interrupt: { title: 'Parents only', text: 'Solve this to change or end the ride.' },
   expired: { title: 'The ride is over', text: 'Solve this to start another one.' },
 };

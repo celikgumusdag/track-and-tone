@@ -449,6 +449,37 @@ body[data-screen="playing"] .corner {
   transition: stroke-dashoffset 2s linear;
 }
 
+/* Sends the train to the next station */
+
+.whistle {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: max(34px, env(safe-area-inset-bottom) + 24px);
+  width: clamp(92px, 24vmin, 132px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 6px 0 var(--signal-dark);
+  touch-action: none;
+}
+
+.whistle svg {
+  width: 70%;
+  margin: auto;
+}
+
+.whistle:active {
+  translate: -50% 4px;
+  box-shadow: 0 2px 0 var(--signal-dark);
+}
+
+body[data-screen="playing"] .whistle:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+
 /* Time is up */
 
 .night,

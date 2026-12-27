@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SEAT_COUNT } from '../world/worlds';
-import { orient, spotAt, TRACK_RADIUS, uprightAt } from './ground';
+import { orient, spotAt, stationAngle, TRACK_RADIUS, uprightAt } from './ground';
 import { ShapeBuilder, toyMesh } from './shapes';
 
 /** How much larger than modelled the train is drawn. */
@@ -22,6 +22,11 @@ interface Car {
 export interface Seat {
   position: THREE.Vector3;
   up: THREE.Vector3;
+}
+
+/** Position of the locomotive that puts the wagon for this stop's animal right at the station. */
+export function parkedAngle(stop: number): number {
+  return stationAngle(stop) + (stop + 1) * SPACING;
 }
 
 /** A toy locomotive with one open wagon per seat. */

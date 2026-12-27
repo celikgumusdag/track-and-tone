@@ -8,6 +8,7 @@ import {
   TRACK_RADIUS,
   uprightAt,
   WAITING_SPOTS,
+  type WaitingSpot,
 } from './ground';
 import { buildGroundCover, buildScenery, LANDMARKS, windmillSails } from './scenery';
 import { ShapeBuilder, sceneTime, toyMesh, windyMaterial } from './shapes';
@@ -59,13 +60,14 @@ export class Planet {
     this.group.add(this.ground, this.fixtures, this.scenery, this.cover, this.landmark);
   }
 
-  setWorld(world: World): void {
+  /** `spots` are the places that get a waiting pad. */
+  setWorld(world: World, spots: readonly WaitingSpot[] = WAITING_SPOTS): void {
     for (const mesh of [this.fixtures, this.scenery, this.cover, this.building]) {
       mesh.geometry.dispose();
     }
     this.paint.light.value.set(world.ground);
     this.paint.shade.value.set(world.groundShade);
-    this.fixtures.geometry = buildFixtures(world);
+    this.fixtures.geometry = buildFixtures(world, spots);
     this.scenery.geometry = buildScenery(world);
     this.building.geometry = new ShapeBuilder().group({}, LANDMARKS[world.scenery]).build();
     this.cover.geometry = buildGroundCover(world);
@@ -174,7 +176,7 @@ function createGroundMaterial(
   return material;
 }
 
-function buildFixtures(world: World): THREE.BufferGeometry {
+function buildFixtures(world: World, spots: readonly WaitingSpot[]): THREE.BufferGeometry {
   const s = new ShapeBuilder();
   const flat = [Math.PI / 2, 0, 0] as const;
   // Track bed: a flat ring that follows the slope.
@@ -197,7 +199,7 @@ function buildFixtures(world: World): THREE.BufferGeometry {
     });
   }
   const front = new THREE.Vector3(0, 0, 1);
-  for (const { angle, distance } of WAITING_SPOTS) {
+  for (const { angle, distance } of spots) {
     const { position, up } = standingSpot(angle, distance);
     const turn = new THREE.Euler().setFromQuaternion(orient(up, front));
     const at = [position.x, position.y, position.z] as const;
