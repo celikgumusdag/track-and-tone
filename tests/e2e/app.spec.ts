@@ -23,13 +23,11 @@ test('the manifest is complete and every picture has the promised size', async (
 
 test('link previews have an absolute image address', async ({ page }) => {
   await page.goto('/');
-  for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
-    await expect(page.locator(selector)).toHaveAttribute(
-      'content',
-      /^https:\/\/.+\/icons\/icon-512\.png$/,
-    );
-  }
-  expect((await page.request.get('/icons/icon-512.png')).ok()).toBe(true);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    /^https:\/\/.+\/og\.jpg$/,
+  );
+  expect((await page.request.get('/og.jpg')).ok()).toBe(true);
 });
 
 test('the game starts and plays without a network', async ({ page, context }) => {
