@@ -58,7 +58,7 @@ export function shapePlanet(geometry: THREE.BufferGeometry): THREE.BufferGeometr
 
 /**
  * Where animals wait for the train: three in front, three inside the track, one
- * on each side and three behind the planet, for children who spin it around.
+ * on each side and three behind the planet. A guided ride stops at five of them.
  */
 export const WAITING_SPOTS = [
   { angle: -0.68, distance: 5.35 },

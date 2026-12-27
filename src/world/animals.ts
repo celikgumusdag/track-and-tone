@@ -1158,3 +1158,20 @@ export const ROSTERS = {
   ocean: band('shark clownfish crab octopus dolphin pufferfish turtle whale'),
   dino: band('trex triceratops reindeer parrot frog rabbit fox monkey'),
 } as const;
+
+/**
+ * Who waits at the five stations of each world: drums, chords, bass, melody and
+ * sparkle, so the band grows by one part at every stop.
+ */
+export const CREWS: Record<keyof typeof ROSTERS, readonly string[]> = {
+  meadow: ['bear', 'sheep', 'frog', 'robin', 'rabbit'],
+  savanna: ['lion', 'zebra', 'elephant', 'giraffe', 'monkey'],
+  snow: ['walrus', 'reindeer', 'polarbear', 'owl', 'penguin'],
+  beach: ['crab', 'octopus', 'turtle', 'flamingo', 'pufferfish'],
+  desert: ['lion', 'zebra', 'camel', 'parrot', 'meerkat'],
+  jungle: ['gorilla', 'zebra', 'elephant', 'toucan', 'monkey'],
+  farm: ['bear', 'horse', 'cow', 'duck', 'rabbit'],
+  space: ['robot', 'octopus', 'whale', 'alien', 'penguin'],
+  ocean: ['crab', 'octopus', 'whale', 'clownfish', 'pufferfish'],
+  dino: ['trex', 'reindeer', 'triceratops', 'parrot', 'rabbit'],
+};

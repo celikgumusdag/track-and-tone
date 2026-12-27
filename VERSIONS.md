@@ -4,7 +4,8 @@ The version badge in the [README](README.md) should match the one on the parents
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.5.0** | Guided first world: stations, a whistle button and a circle that always shows the next step | [compare](https://github.com/celikgumusdag/track-and-tone/compare/62dafca...main) |
+| **1.6.0** | All ten worlds are guided: stations, the whistle button and one next step at a time | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1bd272c...main) |
+| **1.5.0** | Guided first world: stations, a whistle button and a circle that always shows the next step | [compare](https://github.com/celikgumusdag/track-and-tone/compare/62dafca...1bd272c) |
 | **1.4.6** | The train empties when the balloon flies to another world | [compare](https://github.com/celikgumusdag/track-and-tone/compare/5fe645d...62dafca) |
 | **1.4.5** | New title for parents, a green GO button, no home gesture tip | [compare](https://github.com/celikgumusdag/track-and-tone/compare/193adbb...5fe645d) |
 | **1.4.4** | An open page picks up a new version when you come back to it, outside a ride | [compare](https://github.com/celikgumusdag/track-and-tone/compare/e4b335b...193adbb) |

@@ -4,7 +4,7 @@ import { INSTRUMENTS } from '../../src/audio/instruments';
 import { Seats } from '../../src/game/Seats';
 import { SONGS } from '../../src/music/songs';
 import { WAITING_SPOTS } from '../../src/scene/ground';
-import { ALL_ANIMALS, ROSTERS } from '../../src/world/animals';
+import { ALL_ANIMALS, CREWS, ROSTERS } from '../../src/world/animals';
 import { nextSkin, PLAIN } from '../../src/world/skins';
 import { WORLDS } from '../../src/world/worlds';
 
@@ -33,6 +33,12 @@ describe('animals', () => {
       }
     },
   );
+
+  it.each(Object.entries(ROSTERS))('%s has one of each part at its stations', (world, roster) => {
+    const crew = CREWS[world as keyof typeof CREWS];
+    const roles = crew.map((id) => roster.find((animal) => animal.id === id)?.role);
+    expect(roles).toEqual(['drums', 'chords', 'bass', 'lead', 'sparkle']);
+  });
 
   it('come back in different clothes', () => {
     let skin = PLAIN;

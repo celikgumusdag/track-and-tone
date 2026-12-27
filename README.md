@@ -54,11 +54,11 @@
 ## The game
 
 - **44 animals, 24 instruments.** The bear drums, the frog plays bass, the camel plays the tuba, the alien whistles.
-- **One thing at a time.** Every ride starts in the meadow, where a flashing circle always shows the next step without a word: an animal gets on, the whistle button sends the train to the next station, five animals give a concert, and the balloon flies on. The train stops by itself.
+- **One thing at a time.** In every world a flashing circle always shows the next step without a word: an animal gets on, the whistle button sends the train to the next station, five animals give a concert, and the balloon flies on. The train stops by itself, and every ride starts in the meadow.
 - **Ten worlds**, each with its own animals, scenery and song: meadow, safari, ski slopes, beach, camel desert, jungle, farm, space, under the sea and dinosaur land. Tap the balloon to travel: everyone hops off, and the next world starts with an empty train.
 - **A voice for everyone.** Meows, moos, roars, hoots, clicks and bubbles, all made in code.
-- **All around the planet.** After the meadow, swipe to circle it. More animals wait at the sides and behind, including visitors from other worlds.
-- **Made for small hands.** Touch areas are large. In the free worlds, taps that keep missing bring the nearest animal aboard, and after 3 quiet seconds a flashing circle points at someone to tap.
+- **All around the planet.** Five stations circle each world, and the view follows the train from one to the next.
+- **Made for small hands.** Touch areas are large, and whatever comes next answers from even further away. After 3 quiet seconds the circle grows and the animal calls.
 - **A gentle zoom.** Pinch to look closer. The view glides back on its own, and the page itself never zooms.
 - **Sharp on big screens.** Drawn at the screen's own resolution, up to the pixel count of 4K, and a little coarser only if the device cannot keep up.
 - **Phones and tablets.** Buttons grow on a tablet, and on its side the ticket moves next to the planet.

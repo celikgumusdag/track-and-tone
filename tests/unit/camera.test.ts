@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_ZOOM, PinchView } from '../../src/game/PinchView';
-import { Spin, shortestTurn } from '../../src/game/Spin';
 
 const W = 400;
 const H = 800;
@@ -50,31 +49,5 @@ describe('PinchView', () => {
     pinch(view, 300, 600, 50, 90);
     for (let i = 0; i < 60; i++) view.relax(0.15);
     expect(view.view).toEqual({ zoom: 1, x: 0, y: 0 });
-  });
-});
-
-describe('Spin', () => {
-  it('follows the finger, rolls on and comes to rest', () => {
-    const spin = new Spin();
-    for (let i = 0; i < 10; i++) {
-      spin.drag(-0.05);
-      spin.update(1 / 60);
-    }
-    const released = spin.angle;
-    expect(released).toBeCloseTo(1.35);
-    spin.release();
-    for (let i = 0; i < 600; i++) spin.update(1 / 60);
-    const rest = spin.angle;
-    expect(rest).toBeGreaterThan(released);
-    spin.update(1 / 60);
-    expect(spin.angle).toBeCloseTo(rest, 5);
-  });
-
-  it('takes the short way to a side', () => {
-    expect(shortestTurn(0.1, Math.PI * 2 - 0.1)).toBeCloseTo(-0.2);
-    const spin = new Spin();
-    spin.turnTo(Math.PI * 1.5);
-    for (let i = 0; i < 300; i++) spin.update(1 / 60);
-    expect(spin.angle).toBeCloseTo(-Math.PI / 2, 1);
   });
 });

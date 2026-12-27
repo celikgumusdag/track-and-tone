@@ -128,7 +128,7 @@ export async function boardNext(page: Page): Promise<string> {
   return animal.id;
 }
 
-/** Plays the guided world to its end, up to the balloon. */
+/** Plays one world to its end, up to the balloon. */
 export async function rideAround(page: Page): Promise<string[]> {
   const riders: string[] = [];
   await page.clock.runFor(2_000);
@@ -143,7 +143,7 @@ export async function rideAround(page: Page): Promise<string[]> {
   return riders;
 }
 
-/** Flies on to the second world, where the child plays freely. */
+/** Flies on to the next world. */
 export async function flyOn(page: Page): Promise<void> {
   await page.clock.runFor(500);
   const { balloon } = await inspect(page);
