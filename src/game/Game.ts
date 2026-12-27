@@ -559,9 +559,22 @@ export class Game {
 
   private startTravel(): void {
     this.travel = { progress: 0, swapped: false };
+    this.emptyTrain();
     this.audio.playEffect('whoosh', { gain: 0.5 });
     this.audio.playEffect('twinkle', { gain: 0.3 });
     this.balloon.flyAway();
+  }
+
+  /** Everyone hops off, so the next world starts with an empty train. */
+  private emptyTrain(): void {
+    const riders = [...this.seats.riders];
+    this.seats.clear();
+    this.settledAt.clear();
+    this.parade = 0;
+    for (const id of riders) {
+      const actor = this.actors.get(id);
+      if (actor) this.sendHome(actor);
+    }
   }
 
   private updateTravel(seconds: number): void {
@@ -586,6 +599,8 @@ export class Game {
         growth: 1.7,
         life: 1.2,
       });
+      // In case a tap that was already under way put someone back on.
+      this.seats.clear();
       this.showWorld((this.worldIndex + 1) % WORLDS.length);
       this.orchestra.start();
     }
@@ -595,7 +610,7 @@ export class Game {
     }
   }
 
-  /** Builds a world around whoever is on the train. */
+  /** Builds a world around whoever is on the train; nobody is, after a balloon trip. */
   private showWorld(index: number): void {
     this.worldIndex = index;
     const { world } = this;

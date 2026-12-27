@@ -76,7 +76,8 @@ test('animals get on and off, and the balloon changes the world', async ({ page 
   const { balloon } = await inspect(page);
   await page.touchscreen.tap(balloon.x, balloon.y);
   await expect.poll(async () => (await inspect(page)).world, { timeout: 30_000 }).not.toBe(before);
-  expect((await inspect(page)).riders).toContain(first);
+  // Everyone got off: the new world starts with an empty train.
+  expect((await inspect(page)).riders).toEqual([]);
 });
 
 test('the game locks at the exact end and only a parent can start again', async ({ page }) => {

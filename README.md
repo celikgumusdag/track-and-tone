@@ -54,7 +54,7 @@
 ## The game
 
 - **44 animals, 24 instruments.** The bear drums, the frog plays bass, the camel plays the tuba, the alien whistles.
-- **Ten worlds**, each with its own animals, scenery and song: meadow, safari, ski slopes, beach, camel desert, jungle, farm, space, under the sea and dinosaur land. Tap the balloon to travel. Animals on the train come along and play the next song too.
+- **Ten worlds**, each with its own animals, scenery and song: meadow, safari, ski slopes, beach, camel desert, jungle, farm, space, under the sea and dinosaur land. Tap the balloon to travel: everyone hops off, and the next world starts with an empty train.
 - **A voice for everyone.** Meows, moos, roars, hoots, clicks and bubbles, all made in code.
 - **All around the planet.** Swipe to circle it. More animals wait at the sides and behind, including visitors from other worlds.
 - **Made for small hands.** Touch areas are large, taps that keep missing bring the nearest animal aboard, and after 3 quiet seconds a flashing circle points at someone to tap.
