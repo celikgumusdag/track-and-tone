@@ -12,9 +12,11 @@ for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; 
   [ -e "$git_dir/$state" ] && exit 0
 done
 # Someone already ran `npm run bump minor`.
-if git diff --cached --unified=0 -- package.json | grep -q '^+  "version":'; then
-  exit 0
+if ! git diff --cached --unified=0 -- package.json | grep -q '^+  "version":'; then
+  node scripts/bump-version.mjs
+  git add package.json package-lock.json
 fi
 
-node scripts/bump-version.mjs
-git add package.json package-lock.json
+# The README shows the new version.
+node scripts/badges.mjs
+git add docs/badges
