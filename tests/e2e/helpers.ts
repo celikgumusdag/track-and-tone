@@ -66,7 +66,7 @@ export async function typeAnswer(page: Page, offset = 0): Promise<void> {
   for (const digit of String(answer + offset)) {
     await page.locator('.keypad').getByRole('button', { name: digit, exact: true }).tap();
   }
-  await page.getByRole('button', { name: 'Check' }).tap();
+  await page.getByRole('button', { name: 'GO' }).tap();
 }
 
 export async function unlock(page: Page): Promise<void> {

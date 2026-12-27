@@ -27,7 +27,7 @@ test('three wrong answers bring a pause', async ({ page }) => {
   await freezeTime(page);
   for (let i = 0; i < 3; i++) await typeAnswer(page, 1);
   await expect(page.getByRole('alert')).toContainText('Too many tries');
-  await expect(page.getByRole('button', { name: 'Check' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'GO' })).toBeDisabled();
   await page.clock.fastForward(21_000);
   await unlock(page);
 });

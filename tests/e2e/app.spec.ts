@@ -89,7 +89,7 @@ for (const [name, width, height] of [
   test(`the ticket fits a ${name}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Check' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'GO' })).toBeInViewport({ ratio: 1 });
     await unlock(page);
     await expect(page.getByRole('button', { name: 'Start the ride' })).toBeInViewport({ ratio: 1 });
     await expect(screen(page)).toHaveAttribute('data-screen', 'settings');

@@ -4,7 +4,8 @@ The version badge in the [README](README.md) should match the one on the parents
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.4.4** | An open page picks up a new version when you come back to it, outside a ride | [compare](https://github.com/celikgumusdag/track-and-tone/compare/e4b335b...main) |
+| **1.4.5** | New title for parents, a green GO button, no home gesture tip | [compare](https://github.com/celikgumusdag/track-and-tone/compare/193adbb...main) |
+| **1.4.4** | An open page picks up a new version when you come back to it, outside a ride | [compare](https://github.com/celikgumusdag/track-and-tone/compare/e4b335b...193adbb) |
 | **1.4.3** | Classic favicon.ico for browsers that ask for it | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1712c72...e4b335b) |
 | **1.4.2** | Code style fix in a test. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/dbdeaa2...1712c72) |
 | **1.4.1** | The app icon shows in Safari and in shared links | [compare](https://github.com/celikgumusdag/track-and-tone/compare/0c3c549...dbdeaa2) |

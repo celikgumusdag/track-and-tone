@@ -277,14 +277,14 @@ body:is([data-screen="playing"], [data-screen="locked"]) .ticket {
 }
 
 .keypad .enter {
-  background: var(--ink);
-  box-shadow: 0 4px 0 #0a1a2b;
+  background: #23853c;
+  box-shadow: 0 4px 0 #155c28;
   color: #fff;
   font-size: 1.2rem;
 }
 
 .keypad .enter:active {
-  box-shadow: 0 1px 0 #0a1a2b;
+  box-shadow: 0 1px 0 #155c28;
 }
 
 .link {
@@ -410,26 +410,6 @@ body:is([data-screen="playing"], [data-screen="locked"]) .ticket {
   gap: 2px;
   text-align: center;
   font-size: 0.94rem;
-}
-
-.stub summary {
-  min-height: 34px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.stub summary::-webkit-details-marker {
-  display: none;
-}
-
-.stub details p {
-  padding: 4px 0 2px;
-  text-align: left;
 }
 
 /* During a ride: one small lock, for parents */
