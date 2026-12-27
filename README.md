@@ -37,21 +37,21 @@
   <img src="public/og.jpg" alt="A red toy train full of animals playing instruments circles a tiny round planet" width="820">
 </p>
 
+### Phone
+
 | For parents | The ride | Bedtime |
 | :---: | :---: | :---: |
 | <img src="public/screenshots/ticket.jpg" alt="A yellow train ticket with a choice of minutes" width="250"> | <img src="public/screenshots/ride.jpg" alt="Animals playing music on the train" width="250"> | <img src="docs/locked.jpg" alt="A sleeping moon over the frozen planet" width="250"> |
 
-### On a tablet
+### Tablet
 
 | Setting up | Upright |
 | :---: | :---: |
 | <img src="docs/tablet-ticket.jpg" alt="The ticket on a tablet, with large buttons" width="360"> | <img src="docs/tablet-ride.jpg" alt="The ride on an upright tablet" width="360"> |
 
-<p align="center">
-  <img src="docs/tablet-wide.jpg" alt="The ride on a tablet turned on its side" width="740">
-</p>
-
 ## The game
+
+Made for phones and tablets. It works in a desktop browser too.
 
 - **44 animals, 24 instruments.** The bear drums, the frog plays bass, the camel plays the tuba, the alien whistles.
 - **One thing at a time.** In every world a flashing circle always shows the next step without a word: an animal gets on, the whistle button sends the train to the next station, five animals give a concert, and the balloon flies on. The train stops by itself, and every ride starts in the meadow.
@@ -83,29 +83,27 @@ To change something during a ride, hold the small lock in the corner for two sec
 
 See [REQUIREMENTS.md](REQUIREMENTS.md) for everything you need.
 
-Needs Node 22.12 or newer.
+You need Node.js 22.12 or newer.
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
+git clone https://github.com/celikgumusdag/track-and-tone.git
+cd track-and-tone
+npm ci
+npm run dev
 ```
 
-To try it on a phone or tablet in the same network, run `npm run dev -- --host` and open the address it prints. Installing and offline play need HTTPS, or `localhost` with a production build:
+| Command | What it does |
+| :--- | :--- |
+| `npm run dev` | Development server with instant reload |
+| `npm run build` | Production build in `dist/` |
+| `npm run preview` | Serves the production build, including the service worker |
+| `npm run lint` / `npm run format` | Check or fix style with Biome |
+| `npm run typecheck` | TypeScript in strict mode |
+| `npm test` | Unit tests for rules, clock, music and tuning (Vitest) |
+| `npm run test:e2e` | Browser tests: gate, lock, sound, offline, zoom (Playwright; run `npx playwright install chromium` once) |
+| `npm run build && npm run assets` | Redraws the icons, the share image and these screenshots |
 
-```bash
-npm run build && npm run preview
-```
-
-### Tests
-
-```bash
-npm run lint && npm run typecheck
-npm test                              # rules, clock, music, tuning
-npx playwright install chromium       # once
-npm run test:e2e                      # real browser: gate, lock, sound, offline, zoom
-```
-
-The browser tests run the game but skip the drawing, so they finish in about a minute without a graphics card.
+To try it on a phone or tablet in the same network, run `npm run dev -- --host` and open the address it prints. Installing and offline play need HTTPS, or `localhost` with a production build.
 
 ## Architecture
 
@@ -124,15 +122,24 @@ flowchart LR
   game --> scene["Scene<br>planet, train, animals, sky"]
 ```
 
-| Folder | What is in it |
-| :--- | :--- |
-| `src/app` | Screens, session clock, math question, saved choices |
-| `src/music` | Song notation, the ten songs, and the conductor that turns riders into notes |
-| `src/audio` | Synthesis, instruments, mixer and sequencer |
-| `src/world` | The animals, worlds and outfits as plain data |
-| `src/scene` | Everything that is drawn |
-| `src/game` | What happens when something is touched |
-| `src/platform` | Gestures, fullscreen, screen wake lock, install prompt, service worker |
+### Project structure
+
+```text
+src/
+├── app/       # Screens, session clock, math question, saved choices
+├── music/     # Song notation, the ten songs, and the conductor that turns riders into notes
+├── audio/     # Synthesis, instruments, mixer and sequencer
+├── world/     # The animals, worlds and outfits as plain data
+├── scene/     # Everything that is drawn
+├── game/      # What happens when something is touched
+├── platform/  # Gestures, fullscreen, screen wake lock, install prompt, service worker
+├── ui/        # Settings, math question, whistle and hold buttons
+├── styles/    # Stylesheets
+└── main.ts    # Entry point
+scripts/       # Icons and screenshots, versions, badges
+tests/unit/    # Vitest
+tests/e2e/     # Playwright
+```
 
 ### Adding things
 

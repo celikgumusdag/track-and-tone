@@ -4,7 +4,8 @@ The version badge in the [README](README.md) should match the one on the parents
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.6.1** | The README badges come from the project itself, not from an outside service. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/5698435...main) |
+| **1.6.2** | Current phone and tablet screenshots, clearer README. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/d9bf62d...main) |
+| **1.6.1** | The README badges come from the project itself, not from an outside service. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/5698435...d9bf62d) |
 | **1.6.0** | All ten worlds are guided: stations, the whistle button and one next step at a time | [compare](https://github.com/celikgumusdag/track-and-tone/compare/1bd272c...5698435) |
 | **1.5.0** | Guided first world: stations, a whistle button and a circle that always shows the next step | [compare](https://github.com/celikgumusdag/track-and-tone/compare/62dafca...1bd272c) |
 | **1.4.6** | The train empties when the balloon flies to another world | [compare](https://github.com/celikgumusdag/track-and-tone/compare/5fe645d...62dafca) |

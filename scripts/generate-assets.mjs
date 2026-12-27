@@ -88,6 +88,22 @@ async function open(width, height, scale) {
       return state / 2 ** 32;
     };
   });
+  // Without a graphics card drawing is slow, so a ride is only drawn for its photo.
+  await game.addInitScript(() => {
+    window.skipDrawing = false;
+    const gl = WebGL2RenderingContext.prototype;
+    for (const call of [
+      'drawArrays',
+      'drawElements',
+      'drawArraysInstanced',
+      'drawElementsInstanced',
+    ]) {
+      const draw = gl[call];
+      gl[call] = function (...values) {
+        if (!window.skipDrawing) draw.apply(this, values);
+      };
+    }
+  });
   await game.goto('http://localhost:4179/');
   await game.waitForTimeout(2500);
   return game;
@@ -103,16 +119,26 @@ async function solve(game) {
   await game.locator('#settings').waitFor();
 }
 
+/** Rides along until this many animals are on board, or until the ride ends. */
 async function ride(game, animals, { solved = false } = {}) {
   if (!solved) await solve(game);
+  await game.evaluate(() => {
+    window.skipDrawing = true;
+  });
   await game.locator('#start').tap();
   await game.waitForTimeout(2500);
-  for (let i = 0; i < animals; i++) {
-    const { waiting } = await game.evaluate(() => window.trackAndTone.inspect());
-    const next = waiting[0];
-    if (next) await game.touchscreen.tap(next.x, next.y);
-    await game.waitForTimeout(1500);
+  for (;;) {
+    const { mode, step, riders, waiting } = await game.evaluate(() =>
+      window.trackAndTone.inspect(),
+    );
+    if (mode !== 'play' || riders.length >= animals) break;
+    if (step === 'board' && waiting[0]) await game.touchscreen.tap(waiting[0].x, waiting[0].y);
+    if (step === 'whistle') await game.evaluate(() => document.querySelector('#whistle').click());
+    await game.waitForTimeout(1000);
   }
+  await game.evaluate(() => {
+    window.skipDrawing = false;
+  });
 }
 
 const photo = (game, path) => game.screenshot({ path, type: 'jpeg', quality: 86 });
