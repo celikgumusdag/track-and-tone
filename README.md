@@ -149,3 +149,11 @@ tests/e2e/     # Playwright
 | an instrument | Add its sound to `src/audio/instruments.ts` and its model to `src/scene/animals/instruments.ts`; the compiler insists on both |
 | a tune | Add a line of scale degrees to `src/music/songs.ts`, such as `5 3 5 3 5 6 5 -` |
 | a new logo | Change `art/icon.svg`, then run `npm run build && npm run assets` |
+
+## Support
+
+<p align="center">Enjoying the game? You can support its development.</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/celikgumusdag"><img src="docs/sponsor.svg" alt="Sponsor me" width="180"></a>
+</p>

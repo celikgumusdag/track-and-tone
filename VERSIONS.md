@@ -4,7 +4,8 @@ The version badge in the [README](README.md) should match the one on the parents
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
-| **1.8.0** | New minor version, with a picture and an invitation for shared links | [compare](https://github.com/celikgumusdag/track-and-tone/compare/bc14e39...main) |
+| **1.9.0** | A Support section with a sponsor button in the README. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/472c691...main) |
+| **1.8.0** | New minor version, with a picture and an invitation for shared links | [compare](https://github.com/celikgumusdag/track-and-tone/compare/bc14e39...472c691) |
 | **1.7.1** | Shared links show a picture of the ride and an invitation. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/b2390c6...bc14e39) |
 | **1.7.0** | The track grows to the next world and the train rides across, instead of the balloon | [compare](https://github.com/celikgumusdag/track-and-tone/compare/c30bf68...b2390c6) |
 | **1.6.2** | Current phone and tablet screenshots, clearer README. No change to the game | [compare](https://github.com/celikgumusdag/track-and-tone/compare/d9bf62d...c30bf68) |
