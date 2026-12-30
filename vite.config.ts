@@ -59,11 +59,34 @@ function deploymentVersion(sha = process.env.GITHUB_SHA): Plugin {
   };
 }
 
+/**
+ * iOS 27 often fails to download the linked icon for "Add to Home Screen" and
+ * shows a letter instead, so the build writes the icon into the page itself.
+ */
+function inlineTouchIcon(): Plugin {
+  const link = /<link rel="apple-touch-icon"[^>]*>/;
+  return {
+    name: 'inline-touch-icon',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        if (!link.test(html)) throw new Error('index.html has no apple-touch-icon link');
+        const icon = readFileSync('public/icons/apple-touch-icon.png', 'base64');
+        return html.replace(
+          link,
+          `<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,${icon}">`,
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig({
   // Relative addresses, so the build works under any path (GitHub Pages serves /track-and-tone/).
   base: './',
   define: { __APP_VERSION__: JSON.stringify(appVersion()) },
-  plugins: [siteUrl(), deploymentVersion(), serviceWorker()],
+  plugins: [siteUrl(), deploymentVersion(), inlineTouchIcon(), serviceWorker()],
   // Three.js is most of the download, and the game needs all of it before the first picture.
   build: { chunkSizeWarningLimit: 900, cssTarget: 'safari15' },
   test: { include: ['tests/unit/**/*.test.ts'] },
